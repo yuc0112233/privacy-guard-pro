@@ -1,24 +1,29 @@
 # Privacy Guard Pro 原生 iOS 防護開發藍圖
 
-## 目標架構
+## 目前原生程式骨架
+- SafariContentBlocker/ActionRequestHandler.swift：Extension 請求規則時回傳 JSON 附件，缺少資源時明確回報錯誤。
+- SafariContentBlocker/Info.plist.example：Safari Content Blocker Extension 必要的 Extension Point 與 Principal Class 設定。
+- SafariContentBlocker/blocker-list.json：保守追蹤網域規則原型，需加入 Extension target 的 Copy Bundle Resources。
+- App/ContentBlockerController.swift：查詢 Safari Content Blocker 狀態及要求重新載入規則。
+- App/Info.plist.keys.example：主 App 必須設定 Extension 的實際 Bundle Identifier。
+- DNS/README.md：DNS Settings 與 DNS Proxy 的技術選型及驗收條件。
 
-- 主 App：設定、狀態、白名單/黑名單管理、規則更新、隱私說明。
-- Safari Content Blocker Extension：將編譯後的 JSON 規則交給 Safari，由 iOS/Safari 執行阻擋。
-- DNS 防護（後續獨立里程碑）：先評估 Network Extension 的 DNS Proxy 或 Packet Tunnel。必須確認 Apple entitlement、使用者授權、部署方式及審核要求，不能假設一般 App 可任意攔截全裝置流量。
-- 威脅情報服務：只在確定資料來源、授權、更新頻率、誤判處理和隱私政策後接入。不得把本機字串比對稱作即時威脅情報。
+## Xcode 專案整合步驟（尚未編譯）
+1. 在 Xcode 建立 iOS App target。
+2. 新增 Content Blocker Extension target，使用 Safari Content Blocker Extension 模板。
+3. 將 ActionRequestHandler.swift 加入 Extension target，並確認 Principal Class 名稱一致。
+4. 將 blocker-list.json 加入 Extension target 的 Copy Bundle Resources，資源檔名需為 blocker-list.json。
+5. 使用 Info.plist.example 中的 NSExtension 設定，並確認 extension bundle identifier。
+6. 在主 App Info.plist 設定 PrivacyGuardContentBlockerBundleIdentifier，值必須與 Extension 的 PRODUCT_BUNDLE_IDENTIFIER 完全一致。
+7. 將 ContentBlockerController.swift 加入主 App target。
+8. 編譯後先查詢 Extension 狀態，再呼叫 reload；在 iPhone 設定/Safari 啟用內容阻擋器並測試。
+9. 測試網站相容性、誤封、停用、規則更新及錯誤復原。
 
-## Safari Content Blocker
+## 規則安全
+目前 blocker-list.json 只封鎖少數已知追蹤服務網域，不是完整惡意網站資料庫。阻擋規則可能破壞網站登入、付款或影片播放；正式版必須提供停用/例外機制，並持續檢查規則來源、誤判率和更新時間。
 
-本資料夾的 blocker-list.json 是規則原型，供未來原生 Safari Content Blocker Extension 編譯/載入。它不是 PWA 可直接啟用的攔截器。規則採保守示例，可能造成網站功能受影響；必須在測試網站及真機上驗證，並提供停用/白名單方式。
+## DNS 技術路線
+優先評估 DNS Settings（DoH/DoT）與可信的過濾解析服務；DNS Proxy 是另一條需要更高整合度的路線。兩者都必須確認 Network Extension entitlement、使用者授權與 Apple 審核條件。細節見 DNS/README.md。
 
-原生 Xcode 專案的必要步驟（需要 Mac/Xcode）：
-1. 建立 iOS App target 與 Content Blocker Extension target。
-2. 將規則 JSON 加入 Extension target，設定正確 Target Membership。
-3. 由 Extension 的 NSExtensionRequestHandling 讀取規則並回傳給 Safari。
-4. App 透過 SFContentBlockerManager.reloadContentBlocker(withIdentifier:) 要求 Safari 重新載入規則。
-5. 在 iPhone 設定與 Safari 中啟用內容阻擋器，測試阻擋、誤判、更新與停用。
-6. 加入規則版本、簽章/完整性驗證、回滾及隱私政策。
-
-## 目前無法在本環境完成的項目
-
-目前只有 GitHub Pages 與 iPhone，沒有 Mac/Xcode。因此可以完成規格、規則原型、測試案例和 PWA，但不能在此產生可安裝的原生 iOS App/Extension、簽署 IPA 或實際啟用 Safari 系統級攔截。這些步驟需要 Mac/Xcode 與真機驗收。Apple Developer Program 付費會員是否必要，依後續測試/發佈方式再確認；在確定前不要求付費。
+## 目前不能宣稱已完成的部分
+目前可完成原生程式骨架與靜態檢查，但沒有 Mac/Xcode，無法編譯 Apple 平台 SDK、簽署 App/Extension、安裝到 iPhone 或驗證 Safari 真實攔截。這些關卡保持未驗收狀態，不能以 JSON 通過測試代替真機驗收。
