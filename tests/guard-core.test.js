@@ -590,10 +590,11 @@ test('CI repeats regression tests three times and runs the security toolchain',(
 
 test('165 feed workflow cannot retrigger itself from its own feed commit',()=>{
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
- assert.ok(workflow.includes("paths:\n      - '.github/workflows/threat-feed.yml'"));
- assert.ok(workflow.includes('previous.get("sourceUpdatedAt") == source_modified'));
- assert.ok(workflow.includes('previous.get("domains") == output["domains"]'));
- assert.ok(workflow.includes('output["generatedAt"] = previous.get("generatedAt", now)'));
+ const updater=fs.readFileSync(path.join(__dirname,'../scripts/update_165_feed.py'),'utf8');
+ assert.ok(workflow.includes("paths:\\n      - '.github/workflows/threat-feed.yml'"));
+ assert.ok(updater.includes('previous.get("sourceUpdatedAt") == source_modified'));
+ assert.ok(updater.includes('previous.get("domains") == output["domains"]'));
+ assert.ok(updater.includes('output["generatedAt"] = previous.get("generatedAt", now)'));
 });
 
 
