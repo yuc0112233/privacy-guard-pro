@@ -10,6 +10,7 @@
     if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
     return host.split('.').every(part=>Number(part)>=0&&Number(part)<=255);
   }
+  function isIPv6(host){return typeof host==='string'&&host.startsWith('[')&&host.endsWith(']')&&host.includes(':');}
   function analyzeUrl(input){
     if(typeof input!=='string') return invalid('網址必須是文字');
     const raw=input.trim();
@@ -29,6 +30,7 @@
     if(parsed.username||parsed.password) add(35,'網址包含帳號或密碼欄位');
     if(host.split('.').some(label=>label.startsWith('xn--'))) add(20,'網域含國際化編碼，請人工確認是否為仿冒字元');
     if(isIPv4(host)) add(20,'使用 IPv4 位址而非一般網域名稱');
+    if(isIPv6(host)) add(20,'使用 IPv6 位址而非一般網域名稱');
     if(host.length>45) add(10,'網域名稱偏長');
     if(host.length>253||host.split('.').some(label=>label.length>63)) add(25,'網域長度超出一般 DNS 名稱限制');
     if((parsed.pathname+parsed.search).length>180) add(5,'網址路徑或參數偏長');
