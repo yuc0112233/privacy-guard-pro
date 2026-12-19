@@ -115,7 +115,49 @@ jobs:
           assert isinstance(rules, list) and len(rules) > 0
           print("Embedded Safari extension, bundle identifier and rule JSON verified.")
           PY
-      - name: Launch host app in an iOS Simulator
+      - name: Launch host app in an iOS Simulator with bounded timeouts
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import subprocess
+
+          def run(command, timeout, allow_failure=False):
+              print("Running:", " ".join(command))
+              try:
+                  result = subprocess.run(command, text=True, capture_output=True, timeout=timeout)
+              except subprocess.TimeoutExpired as error:
+                  raise SystemExit("Timed out after " + str(timeout) + "s: " + " ".join(command)) from error
+              if result.stdout:
+                  print(result.stdout)
+              if result.stderr:
+                  print(result.stderr)
+              if result.returncode and not allow_failure:
+                  raise SystemExit("Command failed with exit code " + str(result.returncode))
+              return result
+
+          listing = run(["xcrun", "simctl", "list", "devices", "available", "-j"], 30)
+          data = json.loads(listing.stdout)
+          devices = [
+              device
+              for group in data.get("devices", {}).values()
+              for device in group
+              if device.get("isAvailable") and device.get("name", "").startswith("iPhone")
+          ]
+          if not devices:
+              raise SystemExit("No available iPhone simulator was found")
+          device_id = devices[0]["udid"]
+          products = pathlib.Path(os.environ["RUNNER_TEMP"]) / "PrivacyGuardDerivedData" / "Build" / "Products" / "Debug-iphonesimulator"
+          apps = list(products.glob("PrivacyGuardPro.app"))
+          if not apps:
+              raise SystemExit("Built PrivacyGuardPro.app was not found")
+          run(["xcrun", "simctl", "boot", device_id], 30, allow_failure=True)
+          run(["xcrun", "simctl", "bootstatus", device_id, "-b"], 240)
+          run(["xcrun", "simctl", "install", device_id, str(apps[0])], 60)
+          launched = run(["xcrun", "simctl", "launch", device_id, "com.yuc0112233.privacyguardpro"], 60)
+          print("Simulator launched Privacy Guard Pro:", launched.stdout.strip())
+          PY
         run: |
           APP_PATH=$(find "$RUNNER_TEMP/PrivacyGuardDerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "PrivacyGuardPro.app" -print -quit)
           DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); devices=[d for group in data["devices"].values() for d in group if d.get("isAvailable") and d.get("name","").startswith("iPhone")]; print(devices[0]["udid"] if devices else "")')
