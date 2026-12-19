@@ -2,7 +2,7 @@ name: Privacy Guard Pro OWASP ZAP passive DAST
 
 on:
   workflow_run:
-    workflows: ["pages build and deployment"]
+    workflows: ["Deployed Privacy Guard Pro security smoke test"]
     types: [completed]
   schedule:
     - cron: '17 5 * * *'
