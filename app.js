@@ -37,9 +37,17 @@
         ['本站儲存空間',storageOK?'可讀取':'不可讀取',storageOK?'':'warn','只檢查本工具網域，不代表整台 iPhone']
       ];
       const target=$('checks');
-      if(target) target.innerHTML=checks.map(function(item){
-        return '<div class="row"><div><b>'+item[0]+'</b><div class="small">'+item[3]+'</div></div><span class="status '+item[2]+'">'+item[1]+'</span></div>';
-      }).join('');
+      if(target){
+        target.replaceChildren();
+        checks.forEach(function(item){
+          const row=document.createElement('div');row.className='row';
+          const copy=document.createElement('div');
+          const heading=document.createElement('b');heading.textContent=item[0];
+          const detail=document.createElement('div');detail.className='small';detail.textContent=item[3];
+          const status=document.createElement('span');status.className='status '+item[2];status.textContent=item[1];
+          copy.append(heading,detail);row.append(copy,status);target.append(row);
+        });
+      }
       setText('score',checks.length+'/'+checks.length);
       setText('summary','已完成本機可讀取資訊檢查。這不是整機安全評分。');
       showRuntime('頁面程式已啟動。',false);
