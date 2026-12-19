@@ -182,3 +182,13 @@ test('CI workflow follows least privilege and immutable action references',()=>{
  assert.equal((workflow.match(/persist-credentials: false/g)||[]).length,2);
  assert.ok(!workflow.includes('pull_request_target'));
 });
+
+test('public IP lookup limits and validates untrusted third-party responses',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+ assert.ok(app.includes('credentials:\'omit\''));
+ assert.ok(app.includes('referrerPolicy:\'no-referrer\''));
+ assert.ok(app.includes('redirect:\'error\''));
+ assert.ok(app.includes('body.length>2048'));
+ assert.ok(app.includes('isValidIp(ip)'));
+ assert.ok(app.includes('parsed.hostname.startsWith(\'[\')'));
+});
