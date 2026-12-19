@@ -39,9 +39,9 @@ function init(){
   const dbText=reputation.status==='match'?'威脅資料庫：命中 PhishTank 已驗證釣魚網址（編號 '+reputation.phishId+'）。資料更新時間：'+reputation.updatedAt:
    reputation.status==='no_match'?'威脅資料庫：未命中 PhishTank 已驗證清單（資料更新時間：'+reputation.updatedAt+'）。未命中不代表安全。':
    reputation.status==='invalid'?'威脅資料庫：網址格式無效，未進行比對。':'威脅資料庫：目前無法使用（'+reputation.reason+'）。本次只有本機結構分析，不能視為安全。';
-  $('guardResult').textContent='結果：'+r.level+'（線索分數 '+r.score+'/100）\\n網域：'+(r.host||'無法解析')+'\\n'+(r.flags.length?r.flags.join('；'):'未命中目前的結構風險規則。')+'\\n'+dbText+'\\n注意：本機分析及威脅資料庫都可能有漏報或誤判，不保證網站安全。';
+  $('guardResult').textContent='結果：'+r.level+'（線索分數 '+r.score+'/100）\n網域：'+(r.host||'無法解析')+'\n'+(r.flags.length?r.flags.join('；'):'未命中目前的結構風險規則。')+'\n'+dbText+'\n注意：本機分析及威脅資料庫都可能有漏報或誤判，不保證網站安全。';
   s.history.unshift({time:new Date().toISOString(),host:r.host||raw,level:r.level,score:r.score});s.history=s.history.slice(0,30);
-  if(!save(s)) $('guardResult').textContent+='\\n警告：瀏覽器儲存空間不可用，本次結果未能保存。';
+  if(!save(s)) $('guardResult').textContent+='\n警告：瀏覽器儲存空間不可用，本次結果未能保存。';
   render();
  });
  $('addBlock').addEventListener('click',()=>{
