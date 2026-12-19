@@ -30,11 +30,7 @@
   }
   async function readLimitedText(response){
     const reader=response.body&&typeof response.body.getReader==='function'?response.body.getReader():null;
-    if(!reader){
-      const fallback=await response.text();
-      if(fallback.length>MAX_FEED_CHARS)throw new Error('165 資料檔超過大小限制');
-      return fallback;
-    }
+    if(!reader)throw new Error('瀏覽器不支援安全串流讀取，為避免無界記憶體讀取已停止比對');
     const chunks=[];let total=0;
     try{
       while(true){
