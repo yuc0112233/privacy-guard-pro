@@ -424,3 +424,11 @@ test('stored scan history rejects oversized fields and out-of-range scores',()=>
  assert.ok(guard.includes("x.time.length<=40"));
  assert.ok(guard.includes('x.score>=0&&x.score<=100'));
 });
+
+
+test('165 feed workflow does not persist write credentials during untrusted data processing',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ assert.ok(workflow.includes('persist-credentials: false'));
+ assert.ok(workflow.includes('GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}'));
+ assert.ok(workflow.includes('git -c http.extraheader='));
+});
