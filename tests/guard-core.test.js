@@ -570,6 +570,44 @@ test('CI repeats regression tests three times and runs the security toolchain',(
  assert.ok(workflow.includes('gitleaks" git --redact --report-format json'));
  assert.ok(workflow.includes('gitleaks-dir.json'));
  assert.ok(workflow.includes('gitleaks-git.json'));
+ const gitleaks=fs.readFileSync(path.join(__dirname,'../.gitleaks.toml'),'utf8');
+ assert.ok(gitleaks.includes('useDefault = true'));
+ assert.ok(gitleaks.includes('id = "generic-api-key"'));
+ assert.ok(gitleaks.includes('^threat-feed\\.json assert.ok(workflow.includes('Validate GitHub Actions workflows with actionlint'));
+ assert.ok(workflow.includes('github.com/rhysd/actionlint/cmd/actionlint@v1.7.7'));
+ assert.ok(workflow.includes('actionlint" -color .github/workflows/*.yml'));
+ assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
+ assert.ok(workflow.includes('xcrun simctl install'));
+ assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
+ assert.ok(workflow.includes('-scheme PrivacyGuardProOptionalDNS'));
+});
+
+
+test('165 feed workflow cannot retrigger itself from its own feed commit',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ assert.ok(workflow.includes("paths:\n      - '.github/workflows/threat-feed.yml'"));
+ assert.ok(workflow.includes('previous.get("sourceUpdatedAt") == source_modified'));
+ assert.ok(workflow.includes('previous.get("domains") == output["domains"]'));
+ assert.ok(workflow.includes('output["generatedAt"] = previous.get("generatedAt", now)'));
+});
+
+
+test('deployed smoke workflow runs after quality gates and on a daily schedule with no write permissions',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/deployed-smoke.yml'),'utf8');
+ assert.ok(workflow.includes('workflows: ["Privacy Guard Pro quality gates"]'));
+ assert.ok(workflow.includes('workflow_dispatch:'));
+ assert.ok(workflow.includes("cron: '41 4 * * *'"));
+ assert.ok(workflow.includes('permissions: {}'));
+ assert.ok(workflow.includes('fetch("threat-feed.json")'));
+ assert.ok(workflow.includes('72 * 60 * 60'));
+ assert.ok(workflow.includes('privacy-guard-pro-v031'));
+ assert.ok(!workflow.includes('secrets.'));
+ assert.ok(!workflow.includes('uses:'));
+});
+));
+ assert.ok(!gitleaks.includes('[[allowlists]]'),'do not create a global path allowlist');
+ const updater=fs.readFileSync(path.join(__dirname,'../scripts/update_165_feed.py'),'utf8');
+ assert.ok(!updater.includes('"resourceUrl": final_url'));
  assert.ok(workflow.includes('Validate GitHub Actions workflows with actionlint'));
  assert.ok(workflow.includes('github.com/rhysd/actionlint/cmd/actionlint@v1.7.7'));
  assert.ok(workflow.includes('actionlint" -color .github/workflows/*.yml'));
