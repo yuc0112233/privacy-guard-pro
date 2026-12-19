@@ -31,8 +31,27 @@ jobs:
           node --check app.js
       - name: Validate extension property lists
         run: python3 -c "import plistlib; [plistlib.load(open(p, 'rb')) for p in ['ios/App/Info.plist', 'ios/OptionalDNS/PrivacyGuardPro.entitlements.example', 'ios/SafariContentBlocker/Info.plist.example', 'ios/SafariContentBlocker/Info.plist']]"
-      - name: Run regression and configuration tests
-        run: node --test tests/*.test.js
+      - name: Compile embedded 165 feed updater without network access
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import textwrap
+
+          workflow = pathlib.Path(".github/workflows/threat-feed.yml").read_text(encoding="utf-8")
+          match = re.search(r"python3 - <<'PY'\\n(.*?)\\n          PY", workflow, re.S)
+          if not match:
+              raise SystemExit("Cannot locate embedded 165 feed updater script")
+          source = textwrap.dedent(match.group(1))
+          compile(source, ".github/workflows/threat-feed.yml::embedded-python", "exec")
+          print("Embedded 165 updater Python syntax is valid.")
+          PY
+      - name: Run regression and configuration tests three times
+        run: |
+          for pass in 1 2 3; do
+            echo "Regression pass $pass/3"
+            node --test tests/*.test.js
+          done
 
   native-ios-simulator-build:
     runs-on: macos-latest
