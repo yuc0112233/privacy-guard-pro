@@ -257,9 +257,9 @@ test('165 feed automation uses official dataset metadata, validates bounded CSV 
  assert.ok(workflow.includes('Government Open Data License v1.0')===false || workflow.includes('176455'));
  assert.ok(!workflow.includes('PHISHTANK_API_KEY'));
  assert.ok(!workflow.includes('phishtank'));
- assert.ok(workflow.includes('pages: write'));assert.ok(workflow.includes('id-token: write'));
- assert.ok(workflow.includes('actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9'));
- assert.ok(workflow.includes('actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346'));
+ assert.ok(!workflow.includes('deploy-pages:'),'the feed workflow must not duplicate the repository Pages deployment');
+ assert.ok(!workflow.includes('pages: write'));
+ assert.ok(!workflow.includes('actions/deploy-pages@'));
  assert.ok(!sw.includes("'threat-feed.json'"),'live feed is not cached indefinitely');
  assert.ok(html.includes('警政署 165 官方涉詐網域清單'));
 });
@@ -431,4 +431,12 @@ test('165 feed workflow does not persist write credentials during untrusted data
  assert.ok(workflow.includes('persist-credentials: false'));
  assert.ok(workflow.includes('GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}'));
  assert.ok(workflow.includes('git -c http.extraheader='));
+});
+
+
+test('165 feed workflow delegates site deployment to the repository Pages workflow',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ assert.ok(workflow.includes('group: privacy-guard-165-feed-v2'));
+ assert.ok(!workflow.includes('deploy-pages:'));
+ assert.ok(!workflow.includes('pages: write'));
 });
