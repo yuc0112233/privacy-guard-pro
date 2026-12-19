@@ -19,7 +19,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro
-        GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: PrivacyGuardProSafariContentBlocker
         embed: true
