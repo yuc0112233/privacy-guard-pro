@@ -57,6 +57,9 @@ jobs:
       - name: Build iOS Simulator app and extension without signing
         working-directory: ios
         run: xcodebuild -project PrivacyGuardPro.xcodeproj -scheme PrivacyGuardPro -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/PrivacyGuardDerivedData" CODE_SIGNING_ALLOWED=NO build
+      - name: Build isolated optional DNS controller target
+        working-directory: ios
+        run: xcodebuild -project PrivacyGuardPro.xcodeproj -target PrivacyGuardProOptionalDNS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/PrivacyGuardDerivedData" CODE_SIGNING_ALLOWED=NO build
       - name: Verify embedded extension and rule resource
         run: |
           APP_PATH=$(find "$RUNNER_TEMP/PrivacyGuardDerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "PrivacyGuardPro.app" -print -quit)
