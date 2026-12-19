@@ -116,8 +116,9 @@ test('optional DNS source is isolated from the free native app target',()=>{
  assert.ok(dns.includes('"1.1.1.2", "1.0.0.2"'));
  assert.ok(dns.includes('saveToPreferences'));
  assert.ok(dns.includes('removeFromPreferences'));
- assert.ok(app.includes('安裝 Cloudflare 惡意網域 DNS 設定'));
  assert.ok(!project.includes('CODE_SIGN_ENTITLEMENTS'));
  assert.ok(!project.includes('com.example'));
  assert.ok(!app.includes('安裝 Cloudflare 惡意網域 DNS 設定'));
+ assert.ok(!project.includes('CODE_SIGN_ENTITLEMENTS'));
+ assert.ok(project.includes('PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker'));
 });
