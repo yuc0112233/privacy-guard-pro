@@ -22,8 +22,8 @@ function isCacheable(response) {
     .toLowerCase()
     .split(',')
     .map(value => value.trim());
-  if (directives.some(value => ['no-store', 'no-cache', 'private', 'must-revalidate', 'proxy-revalidate'].includes(value))) return false;
-  if (directives.some(value => /^max-age\\s*=\\s*0(?:\\s|$)/.test(value))) return false;
+  if (directives.some(value => ['no-store', 'no-cache', 'private', 'must-revalidate', 'proxy-revalidate'].includes(value.split('=')[0]))) return false;
+  if (directives.includes('max-age=0')) return false;
   const vary = (response.headers.get('Vary') || '').split(',').map(value => value.trim());
   if (vary.includes('*')) return false;
   try {
