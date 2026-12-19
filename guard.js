@@ -14,7 +14,7 @@ function state(){
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true;}catch(e){return false;}}
 function addUI(){
  const section=document.createElement('section');section.className='card';section.id='advancedGuard';
- section.innerHTML='<h2>進階網址防護中心</h2><p class="note">本機分析網址結構與你自行設定的封鎖清單。此 PWA 不會攔截 Safari 或其他 App 的實際連線。</p><label for="guardUrl">完整網址</label><input id="guardUrl" placeholder="https://example.com/login"><div class="actions"><button id="analyzeUrl">分析風險</button><button class="secondary" id="exportHistory">匯出紀錄</button></div><div class="result guard-result" id="guardResult">尚未分析網址。</div><h3 class="guard-subtitle">個人封鎖清單</h3><p class="note">只作為本工具內的提醒，不會替瀏覽器封鎖網站。</p><input id="blockDomain" placeholder="輸入網域，例如 suspicious.example"><button class="secondary" id="addBlock">加入封鎖提醒</button><div id="blockList" class="result guard-result">尚無自訂網域。</div><h3 class="guard-subtitle">最近分析紀錄</h3><div id="guardHistory" class="result">尚無紀錄。</div>';
+ section.innerHTML='<h2>進階網址防護中心</h2><p class="note">先分析網址結構，再與本機下載的 PhishTank 已驗證釣魚網址清單比對。輸入網址不會逐筆傳送給 PhishTank；此 PWA 仍不會攔截 Safari 或其他 App 的實際連線。</p><label for="guardUrl">完整網址</label><input id="guardUrl" placeholder="https://example.com/login"><div class="actions"><button id="analyzeUrl">分析風險</button><button class="secondary" id="exportHistory">匯出紀錄</button></div><div class="result guard-result" id="guardResult">尚未分析網址。</div><h3 class="guard-subtitle">個人封鎖清單</h3><p class="note">只作為本工具內的提醒，不會替瀏覽器封鎖網站。</p><input id="blockDomain" placeholder="輸入網域，例如 suspicious.example"><button class="secondary" id="addBlock">加入封鎖提醒</button><div id="blockList" class="result guard-result">尚無自訂網域。</div><h3 class="guard-subtitle">最近分析紀錄</h3><div id="guardHistory" class="result">尚無紀錄。</div>';
  const footer=document.querySelector('footer');if(footer&&footer.parentNode)footer.parentNode.insertBefore(section,footer);else document.querySelector('main').appendChild(section);
 }
 function render(){
@@ -25,13 +25,23 @@ function render(){
 function init(){
  if(!Core){const e=document.createElement('div');e.className='result';e.textContent='風險分析模組未能載入，請重新整理。';const f=document.querySelector('footer');f.parentNode.insertBefore(e,f);return;}
  addUI();render();
- $('analyzeUrl').addEventListener('click',()=>{
+ $('analyzeUrl').addEventListener('click',async()=>{
   const raw=$('guardUrl').value.trim();if(!raw){$('guardResult').textContent='請先輸入網址。';return;}
   const r=Core.analyzeUrl(raw);const s=state();const blocked=s.block.some(d=>Core.domainMatches(r.host,d));
-  if(blocked){r.score=Math.max(r.score,60);r.level='命中個人封鎖提醒';r.flags.push('此網域符合你自行加入的封鎖清單');}
-  $('guardResult').textContent='結果：'+r.level+'（線索分數 '+r.score+'/100）\n網域：'+(r.host||'無法解析')+'\n'+(r.flags.length?r.flags.join('；'):'未命中目前的結構風險規則。')+'\n注意：這是本機啟發式分析，不是惡意網站資料庫，也不能證明網站安全。';
+  $('guardResult').textContent='本機結構分析完成，正在比對釣魚網址資料庫…';
+  let reputation={status:'unavailable',reason:'威脅資料庫模組未載入。'};
+  if(r.valid&&window.PrivacyGuardThreats) reputation=await window.PrivacyGuardThreats.lookup(r.url);
+  if(reputation.status==='match'){
+   r.score=100;r.level='命中已驗證釣魚網址';r.flags.push('PhishTank 已驗證資料庫命中，編號 '+reputation.phishId);
+  }else if(blocked){
+   r.score=Math.max(r.score,60);r.level='命中個人封鎖提醒';r.flags.push('此網域符合你自行加入的封鎖清單');
+  }
+  const dbText=reputation.status==='match'?'威脅資料庫：命中 PhishTank 已驗證釣魚網址（編號 '+reputation.phishId+'）。資料更新時間：'+reputation.updatedAt:
+   reputation.status==='no_match'?'威脅資料庫：未命中 PhishTank 已驗證清單（資料更新時間：'+reputation.updatedAt+'）。未命中不代表安全。':
+   reputation.status==='invalid'?'威脅資料庫：網址格式無效，未進行比對。':'威脅資料庫：目前無法使用（'+reputation.reason+'）。本次只有本機結構分析，不能視為安全。';
+  $('guardResult').textContent='結果：'+r.level+'（線索分數 '+r.score+'/100）\\n網域：'+(r.host||'無法解析')+'\\n'+(r.flags.length?r.flags.join('；'):'未命中目前的結構風險規則。')+'\\n'+dbText+'\\n注意：本機分析及威脅資料庫都可能有漏報或誤判，不保證網站安全。';
   s.history.unshift({time:new Date().toISOString(),host:r.host||raw,level:r.level,score:r.score});s.history=s.history.slice(0,30);
-  if(!save(s)) $('guardResult').textContent+='\n警告：瀏覽器儲存空間不可用，本次結果未能保存。';
+  if(!save(s)) $('guardResult').textContent+='\\n警告：瀏覽器儲存空間不可用，本次結果未能保存。';
   render();
  });
  $('addBlock').addEventListener('click',()=>{
