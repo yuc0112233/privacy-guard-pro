@@ -31,7 +31,7 @@ test('domain matching enforces label boundary',()=>{
  assert.equal(Core.domainMatches('notexample.com','example.com'),false);
 });
 test('blocker JSON has valid top-level schema and supported actions',()=>{
- const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'../ios/ContentBlocker/blocker-list.json'),'utf8'));
+ const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'../ios/SafariContentBlocker/blocker-list.json'),'utf8'));
  assert.ok(Array.isArray(rules)&&rules.length>0);
  for(const rule of rules){
   assert.equal(typeof rule.trigger['url-filter'],'string');
