@@ -632,3 +632,33 @@ test('OWASP ZAP DAST is scheduled, passive, pinned and read-only',()=>{
  assert.ok(!workflow.includes('action-full-scan'));
  assert.ok(!workflow.includes('action-api-scan'));
 });
+
+
+test('simulator smoke test selects an installed iOS runtime and handles already-booted devices',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/quality.yml'),'utf8');
+ assert.ok(workflow.includes('runtime_groups = ['));
+ assert.ok(workflow.includes('runtime.startswith("com.apple.CoreSimulator.SimRuntime.iOS-")'));
+ assert.ok(workflow.includes('runtime, device = selected'));
+ assert.ok(workflow.includes('device.get("state") != "Booted"'));
+ assert.ok(workflow.includes('state != "Booted"'));
+ assert.ok(workflow.includes('"simctl", "bootstatus"'));
+});
+
+test('Cloudflare Pages response header profile is strict without claiming GitHub Pages applies it',()=>{
+ const headers=fs.readFileSync(path.join(__dirname,'../_headers'),'utf8');
+ for(const required of [
+  'X-Content-Type-Options: nosniff',
+  'X-Frame-Options: DENY',
+  'frame-ancestors \'none\'',
+  'Strict-Transport-Security: max-age=31536000',
+  'Permissions-Policy:',
+  'Cross-Origin-Opener-Policy: same-origin',
+  'Cross-Origin-Resource-Policy: same-origin',
+  '/threat-feed.json',
+  'Cache-Control: no-store, no-cache, must-revalidate'
+ ]) assert.ok(headers.includes(required),required);
+ assert.ok(!headers.includes('Access-Control-Allow-Origin: *'));
+ const readme=fs.readFileSync(path.join(__dirname,'../README.md'),'utf8');
+ assert.ok(readme.includes('GitHub Pages 不會套用這份'));
+ assert.ok(readme.includes('尚未連接 Cloudflare 帳戶'));
+});
