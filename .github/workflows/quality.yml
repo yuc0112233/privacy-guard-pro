@@ -31,21 +31,10 @@ jobs:
           node --check app.js
       - name: Validate extension property lists
         run: python3 -c "import plistlib; [plistlib.load(open(p, 'rb')) for p in ['ios/App/Info.plist', 'ios/OptionalDNS/PrivacyGuardPro.entitlements.example', 'ios/SafariContentBlocker/Info.plist.example', 'ios/SafariContentBlocker/Info.plist']]"
-      - name: Compile embedded 165 feed updater without network access
+      - name: Compile 165 feed updater and run Python security tests
         run: |
-          python3 - <<'PY'
-          import pathlib
-          import re
-          import textwrap
-
-          workflow = pathlib.Path(".github/workflows/threat-feed.yml").read_text(encoding="utf-8")
-          match = re.search(r"python3 - <<'PY'\n(.*?)\n          PY", workflow, re.S)
-          if not match:
-              raise SystemExit("Cannot locate embedded 165 feed updater script")
-          source = textwrap.dedent(match.group(1))
-          compile(source, ".github/workflows/threat-feed.yml::embedded-python", "exec")
-          print("Embedded 165 updater Python syntax is valid.")
-          PY
+          python3 -m py_compile scripts/update_165_feed.py
+          python3 -m unittest discover -s tests -p 'test_*.py'
       - name: Run regression and configuration tests three times
         run: |
           for pass in 1 2 3; do
