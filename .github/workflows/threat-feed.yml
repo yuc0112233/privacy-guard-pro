@@ -24,7 +24,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          persist-credentials: true
+          persist-credentials: false
       - name: Download current 165 dataset resource and validate
         run: |
           python3 - <<'PY'
@@ -157,6 +157,8 @@ jobs:
               summary.write("## Taiwan Police 165 feed updated\n\n- Dataset: [176455](https://data.gov.tw/dataset/176455)\n- Unique domains: " + str(len(domains)) + "\n- Source modified date: " + str(source_modified) + "\n- License: Government Open Data License v1.0\n")
           PY
       - name: Commit feed when changed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -165,7 +167,7 @@ jobs:
             echo "165 feed unchanged; no commit required."
           else
             git commit -m "chore: update Taiwan Police 165 scam-domain feed"
-            git push origin HEAD:main
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin HEAD:main
           fi
 
   deploy-pages:
