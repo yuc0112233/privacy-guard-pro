@@ -207,7 +207,7 @@ test('security policy and dependency automation are present',()=>{
  const policy=fs.readFileSync(path.join(__dirname,'../SECURITY.md'),'utf8');
  const dependabot=fs.readFileSync(path.join(__dirname,'../.github/dependabot.yml'),'utf8');
  const codeql=fs.readFileSync(path.join(__dirname,'../.github/workflows/codeql.yml'),'utf8');
- assert.ok(policy.includes('報告安全漏洞'));
+ assert.ok(policy.includes('Reporting a vulnerability'));
  assert.ok(dependabot.includes('package-ecosystem: github-actions'));
  assert.ok(dependabot.includes('schedule:'));
  assert.ok(codeql.includes('security-events: write'));
