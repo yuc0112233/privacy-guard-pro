@@ -187,7 +187,6 @@ def main():
         "license": "政府資料開放授權條款-第1版",
         "generatedAt": now,
         "sourceUpdatedAt": source_modified,
-        "resourceUrl": final_url,
         "entryCount": len(domains),
         "domains": sorted(domains),
     }
