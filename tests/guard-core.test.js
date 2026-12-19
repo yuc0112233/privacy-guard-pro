@@ -373,3 +373,36 @@ test('165 lookup deduplicates concurrent feed downloads and enforces domain labe
  assert.equal(results[1].status,'no_match');
  assert.equal(results[2].status,'no_match');
 });
+
+
+test('165 feed is fetched only from the app origin with no referrer, credentials policy and redirects rejected',async()=>{
+ const {api,calls}=makeThreatHarness(()=>threatResponse(validThreatFeed()));
+ assert.equal((await api.lookup('https://clean.example/')).status,'no_match');
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].url,'https://example.test/privacy-guard-pro/threat-feed.json');
+ assert.equal(calls[0].options.mode,'same-origin');
+ assert.equal(calls[0].options.credentials,'same-origin');
+ assert.equal(calls[0].options.referrerPolicy,'no-referrer');
+ assert.equal(calls[0].options.redirect,'error');
+ assert.equal(calls[0].options.cache,'no-store');
+});
+
+test('165 feed rejects oversized responses before parsing their contents',async()=>{
+ const {api}=makeThreatHarness(()=>({
+  ok:true,status:200,
+  headers:{get:(name)=>name==='Content-Length'?'20971521':null},
+  text:async()=>{throw new Error('oversized body should not be read');}
+ }));
+ const result=await api.lookup('https://clean.example/');
+ assert.equal(result.status,'unavailable');
+ assert.ok(result.reason.includes('大小限制'));
+});
+
+test('service worker never precaches or runtime-caches the dynamic 165 threat feed',()=>{
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+ const staticBlock=sw.match(/const STATIC_FILES = \[([\s\S]*?)\];/);
+ assert.ok(staticBlock,'static precache list must exist');
+ assert.ok(!staticBlock[1].includes('threat-feed.json'));
+ assert.ok(sw.includes('STATIC_PATHS.has(url.pathname)'));
+ assert.ok(!sw.includes("new URL('threat-feed.json'"));
+});
