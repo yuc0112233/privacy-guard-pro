@@ -102,7 +102,10 @@
       button.disabled=false;button.innerHTML='<span class="scan-button-icon" aria-hidden="true">↻</span>重新掃描';
     }
   }
-\n  function bindActions(){\n    const scanButton=$('scanNow');\n    if(scanButton)scanButton.addEventListener('click',runQuickScan);
+
+  function bindActions(){
+    const scanButton=$('scanNow');
+    if(scanButton)scanButton.addEventListener('click',runQuickScan);
     const refresh=$('refresh');
     if(refresh) refresh.addEventListener('click',inspect);
     const ipButton=$('ipBtn');
