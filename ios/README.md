@@ -8,7 +8,7 @@
 - Extension Bundle ID 由主 App Bundle ID 加上 .SafariContentBlocker 推導，避免兩份設定值不一致。
 - DNS/README.md：DNS Settings 與 DNS Proxy 的技術選型及驗收條件。
 
-## Xcode 專案整合步驟（尚未編譯）
+## Xcode 專案與 CI 驗證狀態
 1. 在 Xcode 建立 iOS App target。
 2. 新增 Content Blocker Extension target，使用 Safari Content Blocker Extension 模板。
 3. 將 ActionRequestHandler.swift 加入 Extension target，並確認 Principal Class 名稱一致。
