@@ -15,6 +15,7 @@ test('flags credentials embedded in authority',()=>assert.ok(Core.analyzeUrl('ht
 test('does not flag at-sign in query as embedded credentials',()=>assert.equal(Core.analyzeUrl('https://example.com/search?q=user@example.com').flags.some(x=>x.includes('帳號或密碼')),false));
 test('flags internationalized/punycode host for manual review',()=>assert.ok(Core.analyzeUrl('https://xn--pple-43d.com/').flags.some(x=>x.includes('國際化編碼'))));
 test('flags IPv4 literal host',()=>assert.ok(Core.analyzeUrl('https://192.0.2.10/').flags.some(x=>x.includes('IPv4'))));
+test('flags IPv6 literal host',()=>assert.ok(Core.analyzeUrl('https://[2001:db8::1]/').flags.some(x=>x.includes('IPv6'))));
 test('flags non-default port',()=>assert.ok(Core.analyzeUrl('https://example.com:8443/').flags.some(x=>x.includes('連接埠'))));
 test('rejects unsupported schemes',()=>assert.equal(Core.analyzeUrl('javascript:alert(1)').valid,false));
 test('rejects empty, non-string and overlong input safely',()=>{
