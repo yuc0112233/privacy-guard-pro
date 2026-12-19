@@ -53,6 +53,7 @@ test('PWA loads core before guard and caches every local script for offline use'
 test('all JavaScript files parse and application logic is externalized',()=>{
  for(const file of ['../guard-core.js','../guard.js','../sw.js','../app.js']) new vm.Script(fs.readFileSync(path.join(__dirname,file),'utf8'),{filename:file});
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.ok(html.includes('<script src="./app.js" defer></script>'));
  assert.ok(!html.includes('<script>'),'inline JavaScript should not bypass the script CSP');
  assert.ok(html.includes("script-src 'self'"));
@@ -62,7 +63,6 @@ test('all JavaScript files parse and application logic is externalized',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../style.css'),'utf8');
  assert.ok(css.includes('.hero-title'));
  assert.ok(sw.includes('./style.css'));
- const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.ok(sw.includes('./app.js'));
 });
 
