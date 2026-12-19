@@ -1,7 +1,7 @@
 [
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?doubleclick\\\\.net([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?doubleclick\\.net([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -26,7 +26,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?google-analytics\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?google-analytics\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -51,7 +51,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?googletagmanager\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?googletagmanager\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -76,7 +76,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?connect\\\\.facebook\\\\.net([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?connect\\.facebook\\.net([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -101,7 +101,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?pixel\\\\.facebook\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?pixel\\.facebook\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -126,7 +126,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?analytics\\\\.tiktok\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?analytics\\.tiktok\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -151,7 +151,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?bat\\\\.bing\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?bat\\.bing\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -176,7 +176,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?clarity\\\\.ms([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?clarity\\.ms([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -201,7 +201,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?hotjar\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?hotjar\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -226,7 +226,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?scorecardresearch\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?scorecardresearch\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -251,7 +251,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?adservice\\\\.google\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?adservice\\.google\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -276,7 +276,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?ads-twitter\\\\.com([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?ads-twitter\\.com([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
@@ -301,7 +301,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https?://([^/?#]+\\\\.)?segment\\\\.io([:/?#]|$)",
+      "url-filter": "^https?://([^/?#]+\\.)?segment\\.io([:/?#]|$)",
       "load-type": [
         "third-party"
       ],
