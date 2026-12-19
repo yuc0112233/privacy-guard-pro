@@ -549,6 +549,9 @@ test('CI repeats regression tests three times and compiles the embedded feed upd
  assert.ok(workflow.includes('for pass in 1 2 3'));
  assert.ok(workflow.includes('Compile embedded 165 feed updater without network access'));
  assert.ok(workflow.includes('compile(source, ".github/workflows/threat-feed.yml::embedded-python", "exec")'));
+ assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
+ assert.ok(workflow.includes('xcrun simctl install'));
+ assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
 });
 
 
