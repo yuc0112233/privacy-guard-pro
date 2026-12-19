@@ -4,6 +4,8 @@ on:
   workflow_run:
     workflows: ["Privacy Guard Pro quality gates"]
     types: [completed]
+  schedule:
+    - cron: '41 4 * * *'
   workflow_dispatch:
 
 permissions: {}
