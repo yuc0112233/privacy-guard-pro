@@ -11,9 +11,9 @@
 </head>
 <body><main>
 <header><div class="logo">盾</div><div><h1>Privacy Guard Pro</h1><p>隱私盾 · iPhone 網頁防護工具 0.2.1</p></div></header>
-<section class="hero"><div><div class="small">本機隱私檢查概況</div><h2 style="margin:5px 0">你的瀏覽環境</h2><div class="small" id="summary">正在檢查此瀏覽器可提供的資訊…</div></div><div style="text-align:center"><div class="score" id="score">--</div><div class="small">參考分數 / 100</div></div></section>
+<section class="hero"><div><div class="small">本機隱私檢查概況</div><h2 style="margin:5px 0">你的瀏覽環境</h2><div class="small" id="summary">正在檢查此瀏覽器可提供的資訊…</div></div><div style="text-align:center"><div class="score" id="score">--</div><div class="small">完成項目</div></div></section>
 <section class="grid"><div class="tile"><span>Cookie（本站）</span><b id="cookies">--</b><span>目前網域可讀取項目</span></div><div class="tile"><span>Local Storage（本站）</span><b id="local">--</b><span>目前網域儲存項目</span></div><div class="tile"><span>Do Not Track</span><b id="dnt">--</b><span>瀏覽器偏好訊號</span></div><div class="tile"><span>安全連線</span><b id="https">--</b><span>目前頁面連線狀態</span></div></section>
-<section class="card"><h2>快速隱私檢查</h2><div id="checks"></div><div class="result" id="runtimeStatus" role="status" aria-live="polite" style="margin-top:10px">正在啟動檢查程式…</div><div class="actions"><button id="refresh">重新檢查</button><button class="secondary" id="ipBtn">查詢公開 IP</button></div><p class="note">公開 IP 查詢會向第三方服務 ipify 發出請求；只有按下按鈕才會查詢。</p><div class="result" id="ipResult">尚未查詢公開 IP。</div></section>
+<section class="card"><h2>快速隱私檢查</h2><div id="checks"></div><div class="result" id="runtimeStatus" role="status" aria-live="polite" style="margin-top:10px">正在啟動檢查程式…</div><div class="actions"><button id="refresh">重新檢查</button><button class="secondary" id="ipBtn">查詢公開 IP</button></div><p class="note">公開 IP 查詢只在你按下按鈕後才發出請求，會使用 ipify，必要時改用 ipwho.is。這些服務會收到你的連線 IP。</p><div class="result" id="ipResult">尚未查詢公開 IP。</div></section>
 <section class="card"><h2>網站風險線索檢查</h2><label for="domain">輸入想檢查的網域（例如 example.com）</label><input id="domain" autocomplete="url" placeholder="example.com"><button id="domainBtn">檢查網域線索</button><div class="result" id="domainResult" style="margin-top:10px">此功能使用內建可疑關鍵字清單做初步提示，不會連線掃描該網站，也不能判定網站安全。</div></section>
 <section class="card"><h2>本站資料管理</h2><p class="note">受瀏覽器同源政策限制，這裡只能查看及清除「目前隱私盾網站自身」的資料，不能讀取其他網站的 Cookie 或資料。</p><div class="row"><span>Cookie 數量</span><b id="cookieCount">--</b></div><div class="row"><span>Local Storage 項目</span><b id="localCount">--</b></div><div class="actions"><button class="danger" id="clearBtn">清除此工具的本機資料</button></div><div class="result" id="clearResult">清除前請確認；此動作可能重設本工具的偏好設定。</div></section>
 <section class="card"><h2>iPhone 安全設定清單</h2><label class="check"><input type="checkbox"> 開啟 iOS 自動更新</label><label class="check"><input type="checkbox"> 檢查 Safari「防止跨網站追蹤」設定</label><label class="check"><input type="checkbox"> 檢查 Safari「隱藏 IP 位址」設定（若方案支援）</label><label class="check"><input type="checkbox"> 為 Apple 帳號啟用雙重認證</label><label class="check"><input type="checkbox"> 移除不認識的描述檔與 VPN 設定</label><p class="note">勾選狀態只保存在目前瀏覽器工作階段；請到 iPhone「設定」中確認實際狀態。</p></section>
@@ -42,18 +42,17 @@
       setText('dnt',(dnt==='1'||dnt==='yes')?'已要求':'未要求');
       setText('https',secure?'是':'否');
       const checks=[
-        ['HTTPS 安全連線',secure,secure?'目前頁面使用 HTTPS':'目前頁面不是 HTTPS'],
-        ['Do Not Track 訊號',dnt==='1'||dnt==='yes','此訊號只是偏好，不會強制網站遵守'],
-        ['本站 Cookie 可見量',cookieCount===0,'只計算本工具網域可讀取的 Cookie'],
-        ['本站儲存空間可讀取',storageOK,'只檢查本工具網域，不代表整台 iPhone']
+        ['HTTPS 安全連線',secure?'安全連線':'非安全連線',secure?'':'warn',secure?'目前頁面使用 HTTPS':'目前頁面不是 HTTPS'],
+        ['Do Not Track 訊號',(dnt==='1'||dnt==='yes')?'已要求':'未要求','info','這只是偏好訊號，不會強制網站遵守'],
+        ['本站 Cookie 可見量',cookieCount+' 項','info','只計算本工具網域可讀取的 Cookie，數量本身不代表風險'],
+        ['本站儲存空間',storageOK?'可讀取':'不可讀取',storageOK?'':'warn','只檢查本工具網域，不代表整台 iPhone']
       ];
       const target=$('checks');
       if(target) target.innerHTML=checks.map(function(item){
-        return '<div class="row"><div><b>'+item[0]+'</b><div class="small">'+item[2]+'</div></div><span class="status '+(item[1]?'':'warn')+'">'+(item[1]?'良好':'需留意')+'</span></div>';
+        return '<div class="row"><div><b>'+item[0]+'</b><div class="small">'+item[3]+'</div></div><span class="status '+item[2]+'">'+item[1]+'</span></div>';
       }).join('');
-      const score=Math.round(checks.filter(function(item){return item[1];}).length/checks.length*100);
-      setText('score',score);
-      setText('summary','完成 '+checks.length+' 項本機檢查；此分數不是整機安全評分。');
+      setText('score',checks.length+'/'+checks.length);
+      setText('summary','已完成本機可讀取資訊檢查。這不是整機安全評分。');
       showRuntime('頁面程式已啟動。',false);
     } catch(e) {
       showRuntime('隱私檢查發生錯誤：'+(e&&e.message?e.message:String(e)),true);
