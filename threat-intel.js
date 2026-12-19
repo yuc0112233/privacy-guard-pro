@@ -16,7 +16,6 @@
       return host;
     }catch(_){return null;}
   }
-  function isDomainMatch(host,domain){return host===domain||host.endsWith('.'+domain);}
   async function loadFeed(){
     if(cached&&Date.now()-cachedAt<300000)return cached;
     if(pending)return pending;
@@ -28,7 +27,7 @@
       const body=await response.text();
       if(body.length>MAX_FEED_CHARS)throw new Error('165 資料檔超過大小限制');
       const data=JSON.parse(body),generated=Date.parse(data&&data.generatedAt||'');
-      if(!data||data.schemaVersion!==1||data.source!=='Taiwan Police 165'||!Array.isArray(data.domains)||data.domains.length>MAX_ENTRIES||data.entryCount!==data.domains.length||!Number.isFinite(generated))throw new Error('165 資料格式或更新時間無效');
+      if(!data||data.schemaVersion!==1||data.source!=='Taiwan Police 165'||data.datasetId!=='176455'||!Array.isArray(data.domains)||data.domains.length>MAX_ENTRIES||data.entryCount!==data.domains.length||!Number.isFinite(generated))throw new Error('165 資料格式或更新時間無效');
       if(generated>Date.now()+300000||Date.now()-generated>MAX_FEED_AGE_MS)throw new Error('165 資料檔超過 72 小時未更新，暫停資料庫判定');
       const domains=new Set();
       for(const value of data.domains){const host=normalizeHost(value);if(host)domains.add(host);}
@@ -43,9 +42,13 @@
     if(!host)return {status:'invalid',reason:'網址格式無效，無法進行資料庫比對。'};
     try{
       const feed=await loadFeed();
-      for(const domain of feed.domains){
-        if(isDomainMatch(host,domain))return {status:'match',source:'Taiwan Police 165',domain,updatedAt:feed.generatedAt,sourceUpdatedAt:feed.sourceUpdatedAt};
+      let matched=null;
+      let candidate=host;
+      while(candidate.includes('.')){
+        if(feed.domains.has(candidate)){matched=candidate;break;}
+        candidate=candidate.slice(candidate.indexOf('.')+1);
       }
+      if(matched)return {status:'match',source:'Taiwan Police 165',domain:matched,updatedAt:feed.generatedAt,sourceUpdatedAt:feed.sourceUpdatedAt};
       return {status:'no_match',source:'Taiwan Police 165',updatedAt:feed.generatedAt,sourceUpdatedAt:feed.sourceUpdatedAt,entryCount:feed.entryCount};
     }catch(error){return {status:'unavailable',reason:error&&error.message?error.message:'165 資料庫暫時無法使用。'};}
   }
