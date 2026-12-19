@@ -124,6 +124,8 @@ test('XcodeGen project defines app, embedded Safari extension and matching bundl
  assert.ok(spec.includes('NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler'));
  assert.ok(spec.includes('GENERATE_INFOPLIST_FILE: YES'));
  assert.ok(spec.includes('buildPhase: resources'));
+ assert.ok(spec.includes('CFBundleVersion: "1"'));
+ assert.ok(spec.includes('CFBundleShortVersionString: "0.3.1"'));
  assert.ok(spec.includes('path: App/Info.plist'));
  assert.ok(spec.includes('PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker'));
  const app=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardProApp.swift'),'utf8');
@@ -569,7 +571,7 @@ test('CI repeats regression tests three times and compiles the embedded feed upd
  assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
  assert.ok(workflow.includes('xcrun simctl install'));
  assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
- assert.ok(workflow.includes('-target PrivacyGuardProOptionalDNS'));
+ assert.ok(workflow.includes('-scheme PrivacyGuardProOptionalDNS'));
 });
 
 
