@@ -564,6 +564,7 @@ test('CI repeats regression tests three times and runs the security toolchain',(
  assert.ok(workflow.includes("python3 -m unittest discover -s tests -p 'test_*.py'"));
  assert.ok(workflow.includes('Scan working tree and full Git history for exposed secrets with Gitleaks'));
  assert.ok(workflow.includes('github.com/zricethezav/gitleaks/v8@v8.26.0'));
+ assert.ok(workflow.includes('go install github.com/zricethezav/gitleaks/v8@v8.26.0'));
  assert.ok(workflow.includes('gitleaks" dir --redact --report-format json'));
  assert.ok(workflow.includes('gitleaks" git --redact --report-format json'));
  assert.ok(workflow.includes('gitleaks-dir.json'));
