@@ -1,0 +1,106 @@
+name: Deployed Privacy Guard Pro security smoke test
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  deployed-smoke:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Verify deployed PWA, security policy and live 165 feed
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import re
+          import urllib.parse
+          import urllib.request
+
+          BASE = "https://yuc0112233.github.io/privacy-guard-pro/"
+          headers = {"User-Agent": "Privacy-Guard-Pro-security-smoke/1.0", "Accept": "*/*"}
+
+          def fetch(path):
+              url = urllib.parse.urljoin(BASE, path)
+              if not url.startswith(BASE):
+                  raise SystemExit("Refusing URL outside the deployed application path: " + url)
+              request = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  final_url = response.geturl()
+                  if not final_url.startswith(BASE) or response.status != 200:
+                      raise SystemExit("Unexpected deployed response: " + final_url)
+                  return response.read(25 * 1024 * 1024 + 1), response.headers
+
+          html_bytes, html_headers = fetch("")
+          if len(html_bytes) > 2 * 1024 * 1024:
+              raise SystemExit("Deployed HTML exceeds the 2 MiB limit")
+          html = html_bytes.decode("utf-8")
+          csp_match = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+          if not csp_match:
+              raise SystemExit("Deployed page is missing its CSP meta policy")
+          csp = csp_match.group(1)
+          for directive in ("default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-src 'none'"):
+              if directive not in csp:
+                  raise SystemExit("Deployed CSP is missing: " + directive)
+          if "'unsafe-inline'" in csp or "'unsafe-eval'" in csp or "*" in csp:
+              raise SystemExit("Deployed CSP contains an unsafe script/source allowance")
+          if not re.search(r'<meta name="referrer" content="no-referrer">', html):
+              raise SystemExit("Deployed page is missing no-referrer policy")
+
+          scripts = re.findall(r'<script[^>]+src="([^"]+)"', html)
+          if not scripts:
+              raise SystemExit("No external application scripts found")
+          for script in scripts:
+              script_bytes, _ = fetch(script)
+              if len(script_bytes) > 2 * 1024 * 1024:
+                  raise SystemExit("Application script exceeds 2 MiB: " + script)
+              if not script_bytes:
+                  raise SystemExit("Empty application script: " + script)
+
+          sw_bytes, _ = fetch("sw.js")
+          sw = sw_bytes.decode("utf-8")
+          if "privacy-guard-pro-v031" not in sw:
+              raise SystemExit("Deployed Service Worker cache version is not v031")
+
+          manifest_bytes, _ = fetch("manifest.webmanifest")
+          manifest = json.loads(manifest_bytes.decode("utf-8"))
+          if manifest.get("scope") != "./" or manifest.get("start_url") != "./":
+              raise SystemExit("Deployed PWA manifest scope/start_url mismatch")
+
+          feed_bytes, _ = fetch("threat-feed.json")
+          if len(feed_bytes) > 20 * 1024 * 1024:
+              raise SystemExit("Deployed 165 feed exceeds 20 MiB")
+          feed = json.loads(feed_bytes.decode("utf-8"))
+          domains = feed.get("domains")
+          if (feed.get("schemaVersion") != 1 or feed.get("source") != "Taiwan Police 165" or
+                  feed.get("datasetId") != "176455" or not isinstance(domains, list) or
+                  len(domains) == 0 or len(domains) > 300000 or feed.get("entryCount") != len(domains)):
+              raise SystemExit("Deployed 165 feed identity, schema or entry count is invalid")
+          generated = datetime.datetime.fromisoformat(feed["generatedAt"].replace("Z", "+00:00"))
+          now = datetime.datetime.now(datetime.timezone.utc)
+          age = (now - generated).total_seconds()
+          if age < -300 or age > 72 * 60 * 60:
+              raise SystemExit("Deployed 165 feed timestamp is in the future or older than 72 hours")
+          if domains != sorted(set(domains)):
+              raise SystemExit("Deployed 165 feed is not sorted and unique")
+          for host in domains:
+              if not isinstance(host, str) or len(host) > 253 or "." not in host:
+                  raise SystemExit("Invalid domain in deployed 165 feed")
+              labels = host.split(".")
+              if not all(0 < len(label) <= 63 and re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", label) for label in labels):
+                  raise SystemExit("Malformed domain in deployed 165 feed: " + str(host))
+              if all(label.isdigit() for label in labels):
+                  raise SystemExit("IP-like numeric host in deployed 165 feed: " + host)
+
+          print("Deployed PWA: HTTP 200, HTTPS origin and application path verified.")
+          print("CSP/referrer policy, scripts, Service Worker v031 and PWA manifest verified.")
+          print("165 feed: " + str(len(domains)) + " unique domains; source identity and freshness verified.")
+          if "strict-transport-security" not in {key.lower() for key in html_headers.keys()}:
+              print("NOTE: GitHub Pages response did not expose HSTS in this request; verify hosting headers separately.")
+          PY
