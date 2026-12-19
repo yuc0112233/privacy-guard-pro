@@ -95,9 +95,9 @@
       const raw=field.value.trim();
       if(!raw){out.textContent='請輸入網域，例如 example.com。';return;}
       try {
-        const parsed=new URL(/^[a-z][a-z0-9+.-]*:\\/\\//i.test(raw)?raw:'https://'+raw);
+        const parsed=new URL(raw.indexOf('://')>=0?raw:'https://'+raw);
         const host=parsed.hostname.toLowerCase();
-        if(!host || host.indexOf('.')===-1 || /\\s/.test(host) || parsed.username || parsed.password) throw new Error('網域格式不正確');
+        if(!host || host.indexOf('.')===-1 || /\s/.test(host) || parsed.username || parsed.password) throw new Error('網域格式不正確');
         const risky=['login','verify','secure','wallet','bank','bonus','gift','claim','account-update','password','free-prize'];
         const hits=risky.filter(function(word){return host.indexOf(word)!==-1;});
         if(hits.length){
