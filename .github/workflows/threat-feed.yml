@@ -40,7 +40,7 @@ jobs:
           key = os.environ.get("PHISHTANK_API_KEY", "").strip()
           if not key:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                  summary.write("## Threat feed update skipped\\n\\nAdd the free PhishTank application key as the repository Actions secret `PHISHTANK_API_KEY`. No key was available, so no feed was downloaded.\\n")
+                  summary.write("## Threat feed update skipped\n\nAdd the free PhishTank application key as the repository Actions secret `PHISHTANK_API_KEY`. No key was available, so no feed was downloaded.\n")
               print("PHISHTANK_API_KEY is not configured; feed update skipped.")
               sys.exit(0)
 
@@ -128,7 +128,7 @@ jobs:
               "entryCount": len(records),
               "urls": sorted(records.values(), key=lambda row: row["url"])
           }
-          target.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+          target.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
           print("Validated " + str(len(records)) + " verified online phishing URLs.")
           PY
       - name: Commit feed when changed
