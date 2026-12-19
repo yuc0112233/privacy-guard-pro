@@ -1,0 +1,8 @@
+# Xcode generated project and build output
+ios/PrivacyGuardPro.xcodeproj/
+ios/DerivedData/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+.DS_Store
