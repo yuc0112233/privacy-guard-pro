@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/threat-feed.yml'
+      - 'scripts/update_165_feed.py'
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
