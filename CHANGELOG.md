@@ -1,15 +1,14 @@
 # Changelog
 
-## 0.2.2
-- Externalized application JavaScript and CSS.
-- Enforced a self-only script and stylesheet Content Security Policy.
-- Cached the stylesheet and all required scripts for offline launch.
-- Improved privacy status labels so informational signals are not presented as a device security score.
-- Added IP lookup fallback and disclosure of third-party resolver requests.
-- Hardened URL parsing, custom domain validation, and local data limits.
-- Added a native SwiftUI iOS host app and Safari Content Blocker extension scaffold.
-- Added opt-in DNS Settings integration using Cloudflare's malware-only resolver; requires the user to install and enable the DNS configuration.
-- Added GitHub Actions regression checks and unsigned iOS Simulator build.
+## 0.2.3
+- Externalized application JavaScript and CSS and applied a self-only Content Security Policy.
+- Updated the offline cache to include every local runtime asset.
+- Improved privacy indicator wording and removed the misleading device security score.
+- Added an IP lookup fallback and explicit disclosure that the selected third-party resolver receives the connection IP.
+- Hardened URL parsing, custom domain validation, storage limits and regression coverage.
+- Added a native SwiftUI host app and Safari Content Blocker extension scaffold.
+- Added GitHub Actions checks for JavaScript, regression cases, property lists, XcodeGen generation, iOS Simulator compilation and embedded extension resources.
+- Kept DNS Settings code and entitlement examples outside the free native app target pending Apple entitlement review.
 
 ## Limitations
-The PWA itself does not block Safari or other app traffic. Simulator builds are unsigned and do not prove real-device installation, entitlement approval, or runtime network behavior.
+The PWA does not block Safari or other app traffic. The iOS Simulator build is unsigned and does not prove real-device installation, entitlement approval, or runtime blocking. The current Safari blocker rules are a small tracker-rule prototype, not a complete malicious-site database.
