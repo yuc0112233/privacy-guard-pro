@@ -12,7 +12,7 @@
     if(typeof value!=='string') return false;
     const ip=value.trim();
     if(!ip||ip.length>45) return false;
-    if(/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(ip)) return ip.split('.').every(part=>Number(part)>=0&&Number(part)<=255);
+    if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip)) return ip.split('.').every(part=>Number(part)>=0&&Number(part)<=255);
     if(!ip.includes(':')) return false;
     try{
       const parsed=new URL('http://['+ip+']/');
