@@ -25,7 +25,7 @@
       const dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack || '未設定';
       let cookieCount=0, localCount=0, storageOK=true;
       try { cookieCount=document.cookie ? document.cookie.split(';').filter(Boolean).length : 0; } catch(e){ storageOK=false; }
-      try { localCount=window.localStorage.length; } catch(e){ storageOK=false; }
+      try { localCount=window.localStorage.getItem('pgp_guard_state_v021') ? 1 : 0; } catch(e){ storageOK=false; }
       setText('cookies',cookieCount); setText('local',localCount);
       setText('cookieCount',cookieCount); setText('localCount',localCount);
       setText('dnt',(dnt==='1'||dnt==='yes')?'已要求':'未要求');
@@ -93,12 +93,8 @@
     if(clearButton) clearButton.addEventListener('click',function(){
       if(!window.confirm('確定清除此工具在目前網域可存取的 Cookie 與 Local Storage？')) return;
       try {
-        window.localStorage.clear();
-        document.cookie.split(';').forEach(function(cookie){
-          const name=cookie.trim().split('=')[0];
-          if(name) document.cookie=name+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax';
-        });
-        setText('clearResult','已送出清除指令。HttpOnly Cookie 或其他路徑的 Cookie 可能無法由網頁清除。');
+        window.localStorage.removeItem('pgp_guard_state_v021');
+        setText('clearResult','已清除隱私盾自己的分析紀錄與封鎖提醒。其他網站的儲存資料及 Cookie 不會被修改。');
         inspect();
       } catch(e) {
         setText('clearResult','瀏覽器拒絕清除：'+(e.message||String(e)));
