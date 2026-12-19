@@ -297,3 +297,79 @@ test('quick scan analyzes only the user-entered destination and does not label t
  assert.ok(app.includes("const urlResult=targetUrl?targetResult:null"));
  assert.ok(!app.includes("window.PrivacyGuardThreats.lookup(location.href)"));
 });
+
+
+function makeThreatHarness(responseFactory){
+ const calls=[];
+ const context={
+  window:{},
+  document:{baseURI:'https://example.test/privacy-guard-pro/'},
+  URL,Map,Set,Date,Number,
+  fetch:async(url,options)=>{calls.push({url,options});return responseFactory();}
+ };
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8'),context);
+ return {api:context.window.PrivacyGuardThreats,calls};
+}
+function validThreatFeed(overrides={}){
+ return {schemaVersion:1,source:'Taiwan Police 165',datasetId:'176455',generatedAt:new Date().toISOString(),sourceUpdatedAt:'2026-12-18',entryCount:1,domains:['bad.example'],...overrides};
+}
+function threatResponse(payload,status=200){
+ const body=typeof payload==='string'?payload:JSON.stringify(payload);
+ return {ok:status>=200&&status<300,status,headers:{get:(name)=>name==='Content-Length'?String(body.length):null},text:async()=>body};
+}
+
+test('165 lookup rejects invalid and unsupported URLs before any network request',async()=>{
+ const {api,calls}=makeThreatHarness(()=>threatResponse(validThreatFeed()));
+ for(const value of ['', 'javascript:alert(1)', 'file:///etc/passwd', 'https://user:pass@example.com/']){
+  assert.equal((await api.lookup(value)).status,'invalid',value);
+ }
+ assert.equal(calls.length,0,'invalid inputs must not fetch the threat feed');
+});
+
+test('165 lookup fails closed for wrong source identity, schema, count and future timestamps',async()=>{
+ const badFeeds=[
+  validThreatFeed({datasetId:'other'}),
+  validThreatFeed({source:'untrusted source'}),
+  validThreatFeed({schemaVersion:99}),
+  validThreatFeed({entryCount:2}),
+  validThreatFeed({generatedAt:new Date(Date.now()+10*60*1000).toISOString()})
+ ];
+ for(const feed of badFeeds){
+  const {api}=makeThreatHarness(()=>threatResponse(feed));
+  const result=await api.lookup('https://bad.example/');
+  assert.equal(result.status,'unavailable');
+ }
+});
+
+test('165 lookup handles malformed JSON and HTTP failures without declaring a clean result',async()=>{
+ const responses=[
+  threatResponse('{not-json'),
+  threatResponse(validThreatFeed(),503)
+ ];
+ for(const response of responses){
+  const {api}=makeThreatHarness(()=>response);
+  assert.equal((await api.lookup('https://clean.example/')).status,'unavailable');
+ }
+});
+
+test('165 lookup rejects a feed containing no valid domain entries',async()=>{
+ const feed=validThreatFeed({domains:['not a domain','https://','',null],entryCount:4});
+ const {api}=makeThreatHarness(()=>threatResponse(feed));
+ const result=await api.lookup('https://clean.example/');
+ assert.equal(result.status,'unavailable');
+});
+
+test('165 lookup deduplicates concurrent feed downloads and enforces domain label boundaries',async()=>{
+ const feed=validThreatFeed({domains:['bad.example','bad.example'],entryCount:2});
+ const {api,calls}=makeThreatHarness(()=>threatResponse(feed));
+ const results=await Promise.all([
+  api.lookup('https://sub.bad.example/login'),
+  api.lookup('https://notbad.example/'),
+  api.lookup('https://bad.example.evil.test/')
+ ]);
+ assert.equal(calls.length,1,'parallel lookups should share one feed request');
+ assert.equal(results[0].status,'match');
+ assert.equal(results[0].domain,'bad.example');
+ assert.equal(results[1].status,'no_match');
+ assert.equal(results[2].status,'no_match');
+});
