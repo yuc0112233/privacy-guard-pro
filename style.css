@@ -4,3 +4,7 @@
 .hero-title{margin:5px 0}
 .score-wrap{text-align:center}
 .runtime-status,.domain-result{margin-top:10px}
+
+.guard-result{margin-top:10px}
+.guard-subtitle{font-size:15px;margin:18px 0 6px}
+.guard-history{white-space:pre-wrap}
