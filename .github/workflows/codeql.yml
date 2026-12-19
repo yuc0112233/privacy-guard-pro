@@ -65,7 +65,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild -project PrivacyGuardPro.xcodeproj -target PrivacyGuardPro -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/CodeQLSwiftDerivedData" CODE_SIGNING_ALLOWED=NO build
-          xcodebuild -project PrivacyGuardPro.xcodeproj -target PrivacyGuardProOptionalDNS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/CodeQLSwiftDerivedData" CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project PrivacyGuardPro.xcodeproj -scheme PrivacyGuardProOptionalDNS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/CodeQLSwiftDerivedData" CODE_SIGNING_ALLOWED=NO build
       - name: Perform Swift CodeQL analysis
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
