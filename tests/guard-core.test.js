@@ -64,6 +64,11 @@ test('all JavaScript files parse and application logic is externalized',()=>{
  assert.ok(css.includes('.hero-title'));
  assert.ok(sw.includes('./style.css'));
  assert.ok(sw.includes('./app.js'));
+ const advanced=fs.readFileSync(path.join(__dirname,'../guard.js'),'utf8');
+ assert.ok(!advanced.includes('style=\\"'));
+ assert.ok(advanced.includes('guard-subtitle'));
+ assert.ok(advanced.includes('guard-history'));
+ assert.ok(html.includes('已檢查項目'));
 });
 
 test('native Safari extension scaffold has matching principal class and rule resource',()=>{
@@ -112,6 +117,7 @@ test('optional DNS source is isolated from the free native app target',()=>{
  assert.ok(dns.includes('saveToPreferences'));
  assert.ok(dns.includes('removeFromPreferences'));
  assert.ok(app.includes('安裝 Cloudflare 惡意網域 DNS 設定'));
- assert.ok(!project.includes('CODE_SIGN_ENTITLEMENTS: App/PrivacyGuardPro.entitlements'));
+ assert.ok(!project.includes('CODE_SIGN_ENTITLEMENTS'));
+ assert.ok(!project.includes('com.example'));
  assert.ok(!app.includes('安裝 Cloudflare 惡意網域 DNS 設定'));
 });
