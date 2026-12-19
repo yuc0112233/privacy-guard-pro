@@ -583,6 +583,9 @@ test('CI repeats regression tests three times and runs the security toolchain',(
  assert.ok(workflow.includes('Validate GitHub Actions workflows with actionlint'));
  assert.ok(workflow.includes('github.com/rhysd/actionlint/cmd/actionlint@v1.7.7'));
  assert.ok(workflow.includes('actionlint" -color .github/workflows/*.yml'));
+ assert.ok(workflow.includes('CFBundlePackageType'));
+ assert.ok(workflow.includes('"XPC!"'));
+ assert.ok(workflow.includes('app.get(key) == ext.get(key)'));
  assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
  assert.ok(workflow.includes('"simctl", "install"'));
  assert.ok(workflow.includes('"simctl", "launch"'));
