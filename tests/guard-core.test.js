@@ -60,7 +60,8 @@ test('tracker rules target exact tracker hosts and only third-party non-document
 test('PWA loads core before guard and caches every local script for offline use',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
- assert.ok(html.indexOf('guard-core.js')<html.indexOf('threat-intel.js'));\n assert.ok(html.indexOf('threat-intel.js')<html.indexOf('guard.js'));
+ assert.ok(html.indexOf('guard-core.js')<html.indexOf('threat-intel.js'));
+ assert.ok(html.indexOf('threat-intel.js')<html.indexOf('guard.js'));
  assert.ok(sw.includes("'guard-core.js'"));assert.ok(sw.includes("'guard.js'"));
 });
 test('all JavaScript files parse and application logic is externalized',()=>{
