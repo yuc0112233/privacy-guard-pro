@@ -80,14 +80,20 @@
       out.textContent='查詢失敗。原因：'+(lastError&&lastError.name==='AbortError'?'連線逾時':(lastError&&lastError.message?lastError.message:'網路或第三方服務無法連線'))+'。請確認網路，或暫停內容阻擋/VPN 後再試。';
     });
     const domainButton=$('domainBtn');
-    if(domainButton) domainButton.addEventListener('click',function(){
+    if(domainButton) domainButton.addEventListener('click',async function(){
       const field=$('domain'), out=$('domainResult');
       if(!field||!out) return;
       const raw=field.value.trim();
       if(!raw){out.textContent='請輸入網域，例如 example.com。';return;}
       if(!window.PrivacyGuardCore){out.textContent='網址分析模組尚未載入，請重新整理。';return;}
       const result=window.PrivacyGuardCore.analyzeUrl(raw);
-      out.textContent='結果：'+result.level+'（線索分數 '+result.score+'/100）\n網域：'+(result.host||'無法解析')+'\n'+(result.flags.length?result.flags.join('；'):'未命中內建結構風險線索。')+'\n注意：這是本機啟發式分析，不是惡意網站資料庫，也不能證明網站安全。';
+      out.textContent='本機分析完成，正在比對釣魚網址資料庫…';
+      let reputation={status:'unavailable',reason:'威脅資料庫模組未載入。'};
+      if(result.valid&&window.PrivacyGuardThreats) reputation=await window.PrivacyGuardThreats.lookup(result.url);
+      const dbText=reputation.status==='match'?'\\n威脅資料庫：命中 PhishTank 已驗證釣魚網址，編號 '+reputation.phishId+'。':
+        reputation.status==='no_match'?'\\n威脅資料庫：未命中 PhishTank 已驗證清單；未命中不代表安全。':
+        reputation.status==='invalid'?'\\n威脅資料庫：網址格式無效，未進行比對。':'\\n威脅資料庫：目前無法使用（'+reputation.reason+'）。本次只有本機結構分析，不能視為安全。';
+      out.textContent='結果：'+result.level+'（線索分數 '+result.score+'/100）\\n網域：'+(result.host||'無法解析')+'\\n'+(result.flags.length?result.flags.join('；'):'未命中內建結構風險線索。')+dbText+'\\n注意：這是初步檢查，可能漏報或誤判，不能證明網站安全。';
     });
     const clearButton=$('clearBtn');
     if(clearButton) clearButton.addEventListener('click',function(){
