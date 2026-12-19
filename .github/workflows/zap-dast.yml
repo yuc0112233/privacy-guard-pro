@@ -1,6 +1,9 @@
 name: Privacy Guard Pro OWASP ZAP passive DAST
 
 on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
@@ -13,6 +16,7 @@ concurrency:
 
 jobs:
   zap-baseline:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     name: OWASP ZAP passive baseline scan
     runs-on: ubuntu-latest
     timeout-minutes: 20
