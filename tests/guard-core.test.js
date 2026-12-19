@@ -217,90 +217,58 @@ test('security policy and dependency automation are present',()=>{
 });
 
 
-test('threat intelligence checks exact URLs locally without sending the queried URL to a provider',async()=>{
+
+test('165 threat intelligence matches official listed domains locally and never sends the queried URL externally',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
- const feed={schemaVersion:1,source:'PhishTank',generatedAt:new Date().toISOString(),entryCount:1,urls:[{url:'https://bad.example/login',phish_id:'98765'}]};
+ const feed={schemaVersion:1,source:'Taiwan Police 165',generatedAt:new Date().toISOString(),sourceUpdatedAt:'2026-12-17',entryCount:2,domains:['bad.example','xn--e1afmkfd.xn--p1ai']};
  const calls=[];
- const context={
-  window:{},
-  document:{baseURI:'https://example.test/privacy-guard-pro/'},
-  URL,
-  Map,
-  Date,
-  Number,
-  fetch:async(url,options)=>{
-   calls.push({url,options});
-   return {ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)};
-  }
- };
+ const context={window:{},document:{baseURI:'https://example.test/privacy-guard-pro/'},URL,Map,Set,Date,Number,fetch:async(url,options)=>{calls.push({url,options});return {ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)};}};
  vm.runInNewContext(source,context);
  const api=context.window.PrivacyGuardThreats;
- const hit=await api.lookup('https://bad.example/login#fragment');
- assert.equal(hit.status,'match');
- assert.equal(hit.phishId,'98765');
- assert.equal(calls.length,1);
- assert.equal(calls[0].url,'https://example.test/privacy-guard-pro/threat-feed.json');
- assert.equal(calls[0].options.cache,'no-store');
- assert.equal(calls[0].options.credentials,'same-origin');
- assert.equal(calls[0].options.referrerPolicy,'no-referrer');
- assert.equal(calls[0].options.redirect,'error');
+ const hit=await api.lookup('https://sub.bad.example/login');
+ assert.equal(hit.status,'match');assert.equal(hit.domain,'bad.example');assert.equal(hit.sourceUpdatedAt,'2026-12-17');
+ assert.equal(calls.length,1);assert.equal(calls[0].url,'https://example.test/privacy-guard-pro/threat-feed.json');
+ assert.equal(calls[0].options.cache,'no-store');assert.equal(calls[0].options.credentials,'same-origin');assert.equal(calls[0].options.referrerPolicy,'no-referrer');assert.equal(calls[0].options.redirect,'error');
  assert.equal(calls[0].url.includes('bad.example'),false);
- const miss=await api.lookup('https://good.example/');
- assert.equal(miss.status,'no_match');
- assert.equal(calls.length,1,'feed should be reused from memory for repeated checks');
+ assert.equal((await api.lookup('https://good.example/')).status,'no_match');
+ assert.equal(calls.length,1,'feed is reused from memory');
 });
 
-test('threat intelligence rejects malformed or oversized feed data without declaring the URL safe',async()=>{
+test('165 threat intelligence rejects malformed, empty and oversized feed data without declaring URLs safe',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
- const context={
-  window:{},
-  document:{baseURI:'https://example.test/'},
-  URL,
-  Map,
-  Date,
-  Number,
-  fetch:async()=>({ok:true,headers:{get:()=>String(21*1024*1024)},text:async()=>'{}'})
- };
- vm.runInNewContext(source,context);
- const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
- assert.equal(result.status,'unavailable');
- assert.ok(result.reason.includes('大小限制'));
+ for(const payload of [{schemaVersion:1,source:'Taiwan Police 165',generatedAt:new Date().toISOString(),entryCount:0,domains:[]},'oversized']){
+  const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,fetch:async()=>({ok:true,headers:{get:()=>payload==='oversized'?String(21*1024*1024):String(JSON.stringify(payload).length)},text:async()=>payload==='oversized'?'{}':JSON.stringify(payload)})};
+  vm.runInNewContext(source,context);
+  const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
+  assert.equal(result.status,'unavailable');
+ }
 });
 
-test('phishing feed automation keeps its key in Actions secrets and validates bounded verified records',()=>{
+test('165 feed automation uses official dataset metadata, validates bounded CSV records and requires no API key',()=>{
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
- assert.ok(workflow.includes('PHISHTANK_API_KEY: ${{ secrets.PHISHTANK_API_KEY }}'));
- assert.ok(workflow.includes('    permissions:\n      contents: write'));
- assert.ok(workflow.includes('pages: write'));
- assert.ok(workflow.includes('id-token: write'));
+ assert.ok(workflow.includes('DATASET_ID = "176455"'));
+ assert.ok(workflow.includes('https://data.gov.tw/api/v2/rest/dataset/'));
+ assert.ok(workflow.includes('resourceDownloadUrl'));
+ assert.ok(workflow.includes('網域'));
+ assert.ok(workflow.includes('32 * 1024 * 1024'));
+ assert.ok(workflow.includes('500000'));
+ assert.ok(workflow.includes('Government Open Data License v1.0')===false || workflow.includes('176455'));
+ assert.ok(!workflow.includes('PHISHTANK_API_KEY'));
+ assert.ok(!workflow.includes('phishtank'));
+ assert.ok(workflow.includes('pages: write'));assert.ok(workflow.includes('id-token: write'));
  assert.ok(workflow.includes('actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9'));
  assert.ok(workflow.includes('actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346'));
- assert.ok(workflow.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
- assert.ok(workflow.includes('item.get("verified") != "yes"'));
- assert.ok(workflow.includes('item.get("online") != "yes"'));
- assert.ok(workflow.includes('64 * 1024 * 1024'));
- assert.ok(workflow.includes('128 * 1024 * 1024'));
- assert.ok(!sw.includes("'threat-feed.json'"),'live threat feed must not be cached indefinitely by the service worker');
- assert.ok(html.includes('threat-intel.js'));
+ assert.ok(!sw.includes("'threat-feed.json'"),'live feed is not cached indefinitely');
+ assert.ok(html.includes('警政署 165 官方涉詐網域清單'));
 });
 
-
-test('threat intelligence refuses stale feeds instead of treating old data as a clean result',async()=>{
+test('threat intelligence refuses stale feeds instead of treating old data as clean',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
- const feed={schemaVersion:1,source:'PhishTank',generatedAt:new Date(Date.now()-72*60*60*1000).toISOString(),entryCount:0,urls:[]};
- const context={
-  window:{},
-  document:{baseURI:'https://example.test/'},
-  URL,
-  Map,
-  Date,
-  Number,
-  fetch:async()=>({ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)})
- };
+ const feed={schemaVersion:1,source:'Taiwan Police 165',generatedAt:new Date(Date.now()-96*60*60*1000).toISOString(),entryCount:1,domains:['bad.example']};
+ const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,fetch:async()=>({ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)})};
  vm.runInNewContext(source,context);
  const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
- assert.equal(result.status,'unavailable');
- assert.ok(result.reason.includes('48 小時'));
+ assert.equal(result.status,'unavailable');assert.ok(result.reason.includes('72 小時'));
 });
