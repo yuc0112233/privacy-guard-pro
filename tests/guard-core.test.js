@@ -51,7 +51,7 @@ test('tracker rules target exact tracker hosts and only third-party non-document
   assert.ok(rule.trigger['resource-type'].length>0);
   assert.ok(rule.trigger['resource-type'].every(type=>allowed.has(type)));
   assert.ok(!rule.trigger['resource-type'].some(type=>['document','top-document','child-document','popup'].includes(type)));
-  assert.match(rule.trigger['url-filter'],/^\^https?:\/\//);
+  assert.ok(rule.trigger['url-filter'].startsWith('^https?://'));
   assert.ok(rule.trigger['url-filter'].includes('\\.'),'domain dots must be escaped');
   assert.equal(rule.action.type,'block');
  }
