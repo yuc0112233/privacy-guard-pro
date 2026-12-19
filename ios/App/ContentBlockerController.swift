@@ -1,8 +1,7 @@
 import Foundation
 import SafariServices
 
-/// Set PrivacyGuardContentBlockerBundleIdentifier in the containing app's Info.plist
-/// to the exact bundle identifier of the Content Blocker Extension target.
+/// The extension bundle identifier is the host app bundle identifier plus .SafariContentBlocker.
 enum ContentBlockerController {
     private static var extensionIdentifier: String? {
         guard let appIdentifier = Bundle.main.bundleIdentifier else {
@@ -18,7 +17,7 @@ enum ContentBlockerController {
         var errorDescription: String? {
             switch self {
             case .missingExtensionIdentifier:
-                return "Set PrivacyGuardContentBlockerBundleIdentifier to the extension target's bundle identifier."
+                return "Unable to determine the host app bundle identifier."
             case .missingState:
                 return "Safari did not return a content blocker state."
             }
