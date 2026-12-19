@@ -37,14 +37,18 @@ test('blocker JSON has valid top-level schema and supported actions',()=>{
   assert.equal(typeof rule.trigger['url-filter'],'string');
   assert.ok(Array.isArray(rule.trigger['if-domain']));
   assert.ok(['block','block-cookies','ignore-previous-rules','css-display-none','make-https'].includes(rule.action.type));
-  for(const d of rule.trigger['if-domain']) assert.match(d,/^\\*[a-z0-9.-]+$/);
+  for(const d of rule.trigger['if-domain']){
+   assert.ok(d.startsWith('*'));
+   assert.ok(d.length>1);
+   assert.ok([...d.slice(1)].every(ch=>'abcdefghijklmnopqrstuvwxyz0123456789.-'.includes(ch)));
+  }
  }
 });
 test('PWA loads core before guard and caches every local script for offline use',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.ok(html.indexOf('guard-core.js')<html.indexOf('guard.js'));
- assert.match(sw,/guard-core\\.js/);assert.match(sw,/guard\\.js/);
+ assert.ok(sw.includes('./guard-core.js'));assert.ok(sw.includes('./guard.js'));
 });
 test('all JavaScript files and inline page script parse',()=>{
  for(const file of ['../guard-core.js','../guard.js','../sw.js']) new vm.Script(fs.readFileSync(path.join(__dirname,file),'utf8'),{filename:file});
