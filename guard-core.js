@@ -45,9 +45,11 @@
     if(typeof input!=='string') return null;
     let raw=input.trim().toLowerCase();
     if(!raw||raw.length>253||/[\s/@?#]/.test(raw)) return null;
-    raw=raw.replace(/\.$/,'');
     if(raw.includes('://')){
-      try{const u=new URL(raw);if(u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)return null;raw=u.hostname.toLowerCase().replace(/\.$/,'');}catch(e){return null;}
+      try{const u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)return null;raw=u.hostname.toLowerCase().replace(/\.$/,'');}catch(e){return null;}
+    } else {
+      if(/[\\/]/.test(raw)) return null;
+      raw=raw.replace(/\.$/,'');
     }
     if(raw.length>253||!raw.includes('.')) return null;
     const labels=raw.split('.');
