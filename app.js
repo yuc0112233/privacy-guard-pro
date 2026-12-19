@@ -6,7 +6,7 @@
     const el=$('runtimeStatus');
     if(!el) return;
     el.textContent=message;
-    el.style.color=isError?'#ff8585':'#61d5c3';
+    el.classList.toggle('runtime-error',!!isError); el.classList.toggle('runtime-ok',!isError);
   }
   function inspect(){
     try {
