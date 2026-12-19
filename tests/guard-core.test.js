@@ -541,3 +541,12 @@ test('PWA CSP does not allow inline scripts, eval, wildcard sources or remote sc
  assert.ok(!csp.includes("'unsafe-eval'"));
  assert.ok(!csp.includes('*'));
 });
+
+
+test('CI repeats regression tests three times and compiles the embedded feed updater',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/quality.yml'),'utf8');
+ assert.ok(workflow.includes('Run regression and configuration tests three times'));
+ assert.ok(workflow.includes('for pass in 1 2 3'));
+ assert.ok(workflow.includes('Compile embedded 165 feed updater without network access'));
+ assert.ok(workflow.includes('compile(source, ".github/workflows/threat-feed.yml::embedded-python", "exec")'));
+});
