@@ -1,4 +1,4 @@
-# Privacy Guard Pro 隱私盾 PWA 0.2.2
+# Privacy Guard Pro 隱私盾 PWA 0.2.3
 
 ## 目前功能
 - 本機瀏覽器環境檢查：HTTPS、Do Not Track、本站 Cookie 與 Local Storage 可見數量。
@@ -22,4 +22,4 @@
 5. 測試與發布：真機測試、隱私/安全審查、TestFlight 與 App Store 發布。
 
 ## 開發限制與費用
-目前先以 GitHub Pages 與 GitHub Actions 免費額度進行開發，不接入需付費 API 或付費後端。原生 iOS 程式碼已可透過 GitHub-hosted macOS runner 進行 Simulator 編譯，不需要本機 Mac；但真機簽署、Network Extension entitlement 核准、安裝及 Safari/DNS 實際運作仍未驗收。Apple Developer Program 付費會員是否必要，依後續簽署、TestFlight、App Store 發布與受限能力需求再確認；不在未確認前要求付費。
+目前先以 GitHub Pages 與 GitHub Actions 免費額度進行開發，不接入需付費 API 或付費後端。原生 iOS App 與 Safari Content Blocker 已可透過 GitHub-hosted macOS runner 進行 Simulator 編譯，不需要本機 Mac；真機簽署、安裝及 Safari 實際攔截仍未驗收。DNS Settings 程式與 entitlement 範例已隔離在 OptionalDNS，不納入免費 App target，待 Apple 核准相應 entitlement 後再評估。Apple Developer Program 付費會員是否必要，依後續簽署、TestFlight、App Store 發布與受限能力需求再確認；不在未確認前要求付費。
