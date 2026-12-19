@@ -1,0 +1,144 @@
+name: Update phishing threat feed
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: privacy-guard-phishing-feed
+  cancel-in-progress: false
+
+jobs:
+  update-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: true
+      - name: Download and validate PhishTank feed
+        env:
+          PHISHTANK_API_KEY: ${{ secrets.PHISHTANK_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import bz2
+          import datetime
+          import io
+          import json
+          import os
+          import pathlib
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          key = os.environ.get("PHISHTANK_API_KEY", "").strip()
+          if not key:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                  summary.write("## Threat feed update skipped\\n\\nAdd the free PhishTank application key as the repository Actions secret `PHISHTANK_API_KEY`. No key was available, so no feed was downloaded.\\n")
+              print("PHISHTANK_API_KEY is not configured; feed update skipped.")
+              sys.exit(0)
+
+          encoded_key = urllib.parse.quote(key, safe="")
+          endpoint = "https://data.phishtank.com/data/" + encoded_key + "/online-valid.json.bz2"
+          headers = {
+              "User-Agent": "phishtank/privacy-guard-pro",
+              "Accept": "application/x-bzip2"
+          }
+          target = pathlib.Path("threat-feed.json")
+          current = {}
+          if target.exists():
+              try:
+                  current = json.loads(target.read_text(encoding="utf-8"))
+              except Exception:
+                  current = {}
+
+          etag = None
+          try:
+              request = urllib.request.Request(endpoint, headers=headers, method="HEAD")
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  etag = response.headers.get("ETag")
+          except Exception:
+              # Continue with a bounded GET if HEAD is unavailable.
+              pass
+
+          if etag and etag == current.get("etag") and current.get("entryCount", 0) > 0:
+              print("PhishTank ETag unchanged; keeping the existing feed.")
+              sys.exit(0)
+
+          request = urllib.request.Request(endpoint, headers=headers, method="GET")
+          with urllib.request.urlopen(request, timeout=60) as response:
+              compressed = response.read(64 * 1024 * 1024 + 1)
+              response_etag = response.headers.get("ETag") or etag
+
+          if len(compressed) > 64 * 1024 * 1024:
+              raise SystemExit("Compressed PhishTank feed exceeds the 64 MiB safety limit.")
+
+          chunks = []
+          total = 0
+          with bz2.BZ2File(io.BytesIO(compressed)) as source:
+              while True:
+                  chunk = source.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  total += len(chunk)
+                  if total > 128 * 1024 * 1024:
+                      raise SystemExit("Decompressed feed exceeds the 128 MiB safety limit.")
+                  chunks.append(chunk)
+
+          payload = json.loads(b"".join(chunks).decode("utf-8"))
+          if not isinstance(payload, list):
+              raise SystemExit("Unexpected PhishTank response format; expected a JSON array.")
+
+          records = {}
+          for item in payload:
+              if not isinstance(item, dict) or item.get("verified") != "yes" or item.get("online") != "yes":
+                  continue
+              value = item.get("url")
+              if not isinstance(value, str) or len(value) > 2048:
+                  continue
+              try:
+                  parsed = urllib.parse.urlsplit(value)
+                  if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
+                      continue
+              except Exception:
+                  continue
+              phish_id = item.get("phish_id")
+              if not isinstance(phish_id, (str, int)):
+                  continue
+              records[value] = {"url": value, "phish_id": str(phish_id)}
+
+          if len(records) > 250000:
+              raise SystemExit("PhishTank feed exceeds the 250,000-entry safety limit.")
+          if not records:
+              raise SystemExit("PhishTank returned no verified online entries; refusing to replace the existing feed.")
+
+          generated = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+          output = {
+              "schemaVersion": 1,
+              "source": "PhishTank",
+              "sourceUrl": "https://phishtank.org/",
+              "generatedAt": generated,
+              "etag": response_etag,
+              "entryCount": len(records),
+              "urls": sorted(records.values(), key=lambda row: row["url"])
+          }
+          target.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+          print("Validated " + str(len(records)) + " verified online phishing URLs.")
+          PY
+      - name: Commit feed when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add threat-feed.json
+          if git diff --cached --quiet; then
+            echo "Threat feed unchanged; no commit required."
+          else
+            git commit -m "chore: update verified phishing threat feed"
+            git push origin HEAD:main
+          fi
