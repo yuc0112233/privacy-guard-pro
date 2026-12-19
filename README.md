@@ -35,6 +35,12 @@ GitHub 專案 Settings → Pages → Build and deployment，Source 請設為 **G
 
 這是 PWA，不是原生 iOS 防毒或系統級防火牆。它不能攔截其他 App 流量、掃描整台 iPhone、讀取其他網站 Cookie 或監控所有連線。Safari 內容阻擋與系統級 DNS/VPN 防護需另行開發原生元件及取得相應權限。IP 查詢按鈕會將使用者的連線 IP 傳送給所選第三方服務。
 
+## 網站回應標頭與部署限制
+- 已新增根目錄 `_headers`，供 Cloudflare Pages 部署時設定 CSP（含 `frame-ancestors 'none'`）、HSTS、X-Frame-Options、X-Content-Type-Options、Permissions Policy、COOP/CORP，以及 HTML／Service Worker／165 資料庫的快取政策。
+- **目前正式網址仍是 GitHub Pages。GitHub Pages 不會套用這份 `_headers` 檔案**，因此它目前只是已準備好的遷移設定，不能把上述 HTTP 標頭說成已在正式站生效。
+- 尚未連接 Cloudflare 帳戶，也未切換正式流量。只有完成 Cloudflare Pages 部署後，才會重新用 `curl` 與 OWASP ZAP 驗證實際回應標頭。COEP 未強制設定，因目前應用不需要跨來源隔離；避免不必要的相容性風險。
+- GitHub Pages 回傳的 `Access-Control-Allow-Origin: *` 是對公開靜態檔案的主機層設定。現有網站沒有登入、使用者私有 API 或跨來源敏感資料；這項掃描警報不能直接等同於私人資料外洩，但在可控制標頭的主機上仍應移除不必要的 CORS 標頭。
+
 ## 原生 iOS 開發狀態與後續路線
 - 目前已建立原生 iOS 主 App 與 Safari Content Blocker Extension 專案，並在 GitHub-hosted macOS runner 完成 Simulator 編譯、擴充功能封裝檢查及模擬器啟動測試。這不等於已在實體 iPhone 驗證 Safari 實際攔截效果。
 - Safari Content Blocker 目前使用專案內的靜態規則清單；165 官方 105k 級網域資料尚未整合至 Safari 擴充功能，不能宣稱 Safari 已涵蓋該資料庫。
