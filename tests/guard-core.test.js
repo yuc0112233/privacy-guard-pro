@@ -99,6 +99,9 @@ test('XcodeGen project defines app, embedded Safari extension and matching bundl
  assert.ok(spec.includes('type: app-extension'));
  assert.ok(spec.includes('embed: true'));
  assert.ok(spec.includes('path: SafariContentBlocker/blocker-list.json'));
+ assert.ok(spec.includes('NSExtensionPointIdentifier: com.apple.Safari.content-blocker'));
+ assert.ok(spec.includes('NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler'));
+ assert.ok(spec.includes('GENERATE_INFOPLIST_FILE: YES'));
  assert.ok(spec.includes('buildPhase: resources'));
  assert.ok(spec.includes('path: App/Info.plist'));
  assert.ok(spec.includes('PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker'));
