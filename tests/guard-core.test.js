@@ -232,7 +232,8 @@ test('security policy and dependency automation are present',()=>{
  assert.ok(codeql.includes('languages: javascript-typescript, python, actions'));
  assert.ok(codeql.includes('languages: swift'));
  assert.ok(codeql.includes('build-mode: manual'));
- assert.ok(codeql.includes('PrivacyGuardProOptionalDNS'));
+ assert.ok(codeql.includes('-scheme PrivacyGuardPro'));
+ assert.ok(codeql.includes('-scheme PrivacyGuardProOptionalDNS'));
 });
 
 
