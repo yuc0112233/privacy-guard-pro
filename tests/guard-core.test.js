@@ -44,8 +44,8 @@ test('blocker JSON has valid top-level schema and supported actions',()=>{
 });
 test('tracker rules target exact tracker hosts and only third-party non-document resources',()=>{
  const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'../ios/SafariContentBlocker/blocker-list.json'),'utf8'));
- const allowed=new Set(['script','image','style-sheet','font','raw','svg-document','media','ping','fetch','websocket','csp-report','other']);
- assert.equal(rules.length,13);
+ const allowed=new Set(['script','image','raw','ping','fetch','websocket','other']);
+ assert.equal(rules.length,12);
  for(const rule of rules){
   assert.deepEqual(rule.trigger['load-type'],['third-party']);
   assert.ok(rule.trigger['resource-type'].length>0);
@@ -55,6 +55,7 @@ test('tracker rules target exact tracker hosts and only third-party non-document
   assert.ok(rule.trigger['url-filter'].includes('\\.'),'domain dots must be escaped');
   assert.equal(rule.action.type,'block');
  }
+ assert.ok(!rules.some(rule=>rule.trigger['url-filter'].includes('googletagmanager')),'tag-management infrastructure is excluded from the default block list to reduce breakage');
 });
 test('PWA loads core before guard and caches every local script for offline use',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
@@ -137,4 +138,20 @@ test('optional DNS source is isolated from the free native app target',()=>{
  assert.ok(!project.includes('com.example'));
  assert.ok(!app.includes('安裝 Cloudflare 惡意網域 DNS 設定'));
  assert.ok(project.includes('PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker'));
+});
+
+test('service worker caches only allowlisted static assets and respects sensitive cache directives',()=>{
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+ assert.ok(sw.includes('const STATIC_FILES = ['));
+ assert.ok(sw.includes('STATIC_PATHS.has(url.pathname)'));
+ assert.ok(sw.includes("['no-store', 'no-cache', 'private']"));
+ assert.ok(sw.includes("vary.includes('*')"));
+ assert.ok(sw.includes("request.method !== 'GET'"));
+ assert.ok(sw.includes("url.origin !== BASE_URL.origin"));
+ assert.ok(!sw.includes('cache.put(request, copy)'),'arbitrary same-origin requests must not be cached');
+});
+test('PWA declares a restrictive CSP and suppresses referrer disclosure',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
+ for(const directive of ["object-src 'none'","base-uri 'none'","form-action 'none'","frame-src 'none'","worker-src 'self'","upgrade-insecure-requests"]) assert.ok(html.includes(directive),directive);
 });
