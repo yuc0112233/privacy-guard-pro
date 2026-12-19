@@ -304,7 +304,7 @@ function makeThreatHarness(responseFactory){
  const context={
   window:{},
   document:{baseURI:'https://example.test/privacy-guard-pro/'},
-  URL,Map,Set,Date,Number,
+  URL,Map,Set,Date,Number,Uint8Array,TextDecoder,
   fetch:async(url,options)=>{calls.push({url,options});return responseFactory();}
  };
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8'),context);
@@ -447,4 +447,47 @@ test('165 feed automation rebases and retries when main changes during publicati
  assert.ok(workflow.includes('pull --rebase -X theirs origin main'));
  assert.ok(workflow.includes('for attempt in 1 2 3'));
  assert.ok(workflow.includes('Unable to publish the validated 165 feed after three attempts.'));
+});
+
+
+test('165 feed rejects URL-shaped, credentialed, wildcard, malformed and IP feed entries',async()=>{
+ const invalidDomains=['https://bad.example/path','bad.example/path','user@bad.example','bad..example','127.0.0.1','bad.example:443','*.example.com',' bad.example'];
+ for(const invalid of invalidDomains){
+  const {api}=makeThreatHarness(()=>threatResponse(validThreatFeed({domains:['good.example',invalid],entryCount:2})));
+  assert.equal((await api.lookup('https://clean.example/')).status,'unavailable',invalid);
+ }
+});
+
+test('165 feed enforces its byte limit while streaming even when Content-Length is absent',async()=>{
+ let cancelled=false;
+ const {api}=makeThreatHarness(()=>({
+  ok:true,status:200,
+  headers:{get:()=>null},
+  body:{getReader:()=>({
+   read:async()=>({done:false,value:new Uint8Array(20*1024*1024+1)}),
+   cancel:async()=>{cancelled=true;}
+  })},
+  text:async()=>{throw new Error('streaming response must not fall back to unbounded text()');}
+ }));
+ const result=await api.lookup('https://clean.example/');
+ assert.equal(result.status,'unavailable');
+ assert.ok(result.reason.includes('大小限制'));
+ assert.equal(cancelled,true);
+});
+
+test('homepage privacy check output uses text nodes and never interpolates data into innerHTML',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+ assert.ok(app.includes('heading.textContent=item[0]'));
+ assert.ok(app.includes('detail.textContent=item[3]'));
+ assert.ok(app.includes('status.textContent=item[1]'));
+ assert.ok(!app.includes('target.innerHTML=checks.map'));
+});
+
+test('165 workflow validates source and every redirect before making an outbound request',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ assert.ok(workflow.includes('def is_government_https(url):'));
+ assert.ok(workflow.includes('class GovernmentRedirectHandler'));
+ assert.ok(workflow.includes('if not is_government_https(newurl):'));
+ assert.ok(workflow.includes('if not is_government_https(url):'));
+ assert.ok(workflow.includes('government_opener.open(req, timeout=45)'));
 });
