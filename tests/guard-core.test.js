@@ -573,7 +573,7 @@ test('CI repeats regression tests three times and runs the security toolchain',(
  const gitleaks=fs.readFileSync(path.join(__dirname,'../.gitleaks.toml'),'utf8');
  assert.ok(gitleaks.includes('useDefault = true'));
  assert.ok(gitleaks.includes('id = "generic-api-key"'));
- assert.ok(gitleaks.includes('threat-feed\\\\.json'));
+ assert.ok(gitleaks.includes('threat-feed\\.json'));
  assert.ok(gitleaks.includes('[[rules.allowlists]]'));
  assert.ok(!gitleaks.includes('[[allowlists]]'),'do not create a global path allowlist');
  const updater=fs.readFileSync(path.join(__dirname,'../scripts/update_165_feed.py'),'utf8');
