@@ -1,11 +1,11 @@
-# Privacy Guard Pro 隱私盾 PWA 0.2.0
+# Privacy Guard Pro 隱私盾 PWA 0.2.1
 
 ## 目前功能
 - 本機瀏覽器環境檢查：HTTPS、Do Not Track、本站 Cookie 與 Local Storage 可見數量。
 - 使用者主動查詢公開 IP。
-- 網址結構風險分析：HTTPS、混淆字元、IP 網域、@ 符號、可疑字詞、非預設連接埠等線索。
+- 網址結構風險分析：HTTPS、IDN/Punycode、IP 網域、憑證欄位、可疑字詞、非預設連接埠等線索。
 - 個人自訂網域封鎖提醒清單（僅在本工具內比對，不會封鎖瀏覽器流量）。
-- 最近 30 筆本機分析紀錄及 JSON 匯出。
+- 最近 30 筆本機分析紀錄及 JSON 匯出。\n- GitHub Actions 自動化語法檢查與回歸測試。
 - 清除本工具網域可由 JavaScript 存取的資料。
 - Service Worker 離線快取。
 
