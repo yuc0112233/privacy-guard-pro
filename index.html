@@ -18,7 +18,7 @@
 <section class="card"><h2>本站資料管理</h2><p class="note">受瀏覽器同源政策限制，這裡只能查看及清除「目前隱私盾網站自身」的資料，不能讀取其他網站的 Cookie 或資料。</p><div class="row"><span>Cookie 數量</span><b id="cookieCount">--</b></div><div class="row"><span>Local Storage 項目</span><b id="localCount">--</b></div><div class="actions"><button class="danger" id="clearBtn">清除此工具的本機資料</button></div><div class="result" id="clearResult">清除前請確認；此動作可能重設本工具的偏好設定。</div></section>
 <section class="card"><h2>iPhone 安全設定清單</h2><label class="check"><input type="checkbox"> 開啟 iOS 自動更新</label><label class="check"><input type="checkbox"> 檢查 Safari「防止跨網站追蹤」設定</label><label class="check"><input type="checkbox"> 檢查 Safari「隱藏 IP 位址」設定（若方案支援）</label><label class="check"><input type="checkbox"> 為 Apple 帳號啟用雙重認證</label><label class="check"><input type="checkbox"> 移除不認識的描述檔與 VPN 設定</label><p class="note">勾選狀態只保存在目前瀏覽器工作階段；請到 iPhone「設定」中確認實際狀態。</p></section>
 <section class="card"><h2>能力與限制</h2><p class="note">這是 PWA 網頁工具，不是防毒軟體。它不能攔截其他 App 流量、掃描整台 iPhone、讀取其他網站的儲存資料，亦不會在背景監控所有連線。Safari 內容阻擋與系統級 DNS/VPN 防護需另行開發原生元件及取得相應權限。</p></section>
-<footer>Privacy Guard Pro · 版本 0.2.0 · 資料優先留在你的裝置</footer>
+<footer>Privacy Guard Pro · 版本 0.2.1 · 資料優先留在你的裝置</footer>
 </main><script src="./guard-core.js" defer></script><script src="./guard.js" defer></script><script>
 (function(){
   'use strict';
@@ -68,16 +68,17 @@
       if(!out) return;
       out.textContent='查詢中…';
       let lastError=null;
-      const endpoints=['https://api.ipify.org?format=json','https://api64.ipify.org?format=json'];
+      const endpoints=[{url:'https://api.ipify.org?format=json',read:function(data){return data&&data.ip;}},{url:'https://ipwho.is/',read:function(data){return data&&data.success===true?data.ip:null;}}];
       for(let i=0;i<endpoints.length;i++){
         const controller=new AbortController();
         const timer=setTimeout(function(){controller.abort();},10000);
         try {
-          const response=await fetch(endpoints[i],{method:'GET',mode:'cors',cache:'no-store',signal:controller.signal});
+          const response=await fetch(endpoints[i].url,{method:'GET',mode:'cors',cache:'no-store',signal:controller.signal});
           if(!response.ok) throw new Error('HTTP '+response.status);
           const data=await response.json();
-          if(!data || typeof data.ip!=='string' || !data.ip.trim()) throw new Error('回應格式不正確');
-          out.textContent='目前對外顯示的公開 IP：'+data.ip+'。此資訊可能因 VPN、代理或網路環境而改變。';
+          const ip=endpoints[i].read(data);
+          if(typeof ip!=='string' || !ip.trim()) throw new Error('回應格式不正確或服務拒絕查詢');
+          out.textContent='目前對外顯示的公開 IP：'+ip+'。此資訊可能因 VPN、代理或網路環境而改變。查詢服務：'+(i===0?'ipify':'ipwho.is')+'。
           clearTimeout(timer);
           return;
         } catch(e) {
@@ -94,20 +95,9 @@
       if(!field||!out) return;
       const raw=field.value.trim();
       if(!raw){out.textContent='請輸入網域，例如 example.com。';return;}
-      try {
-        const parsed=new URL(raw.indexOf('://')>=0?raw:'https://'+raw);
-        const host=parsed.hostname.toLowerCase();
-        if(!host || host.indexOf('.')===-1 || /\s/.test(host) || parsed.username || parsed.password) throw new Error('網域格式不正確');
-        const risky=['login','verify','secure','wallet','bank','bonus','gift','claim','account-update','password','free-prize'];
-        const hits=risky.filter(function(word){return host.indexOf(word)!==-1;});
-        if(hits.length){
-          out.textContent='網域：'+host+'。發現可疑字詞線索：'+hits.join('、')+'。這不是惡意網站判定，請勿只憑此結果下結論。';
-        } else {
-          out.textContent='網域：'+host+'。沒有命中內建關鍵字。這不代表網站安全，仍須核對完整網址與來源。';
-        }
-      } catch(e) {
-        out.textContent='輸入格式無效：請輸入 example.com 或完整網址。';
-      }
+      if(!window.PrivacyGuardCore){out.textContent='網址分析模組尚未載入，請重新整理。';return;}
+      const result=window.PrivacyGuardCore.analyzeUrl(raw);
+      out.textContent='結果：'+result.level+'（線索分數 '+result.score+'/100）\\n網域：'+(result.host||'無法解析')+'\\n'+(result.flags.length?result.flags.join('；'):'未命中內建結構風險線索。')+'\\n注意：這是本機啟發式分析，不是惡意網站資料庫，也不能證明網站安全。';
     });
     const clearButton=$('clearBtn');
     if(clearButton) clearButton.addEventListener('click',function(){
