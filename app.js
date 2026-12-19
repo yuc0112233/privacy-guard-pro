@@ -49,9 +49,9 @@
   }
 
   async function runQuickScan(){
-    const button=$('scanNow'),list=$('scanResults'),state=$('scanState'),progress=$('scanProgress'),bar=$('scanProgressBar'),summary=$('scanSummary');
+    const button=$('scanNow'),list=$('scanResults'),state=$('scanState'),progress=$('scanProgress'),bar=$('scanProgressBar'),summary=$('scanSummary'),targetField=$('scanTargetUrl');
     if(!button||!list||!state||!progress||!bar||!summary)return;
-    const total=6,checks=[];
+    const total=6,checks=[];\n    const targetRaw=targetField?targetField.value.trim():'';\n    const targetResult=targetRaw&&window.PrivacyGuardCore?window.PrivacyGuardCore.analyzeUrl(targetRaw):null;\n    const targetUrl=targetResult&&targetResult.valid?targetResult.url:null;
     button.disabled=true;button.textContent='掃描進行中…';list.replaceChildren();
     state.textContent='正在掃描';summary.textContent='正在檢查可讀取的安全項目，請稍候…';
     progress.textContent='0 / '+total+' 項';bar.className='';
