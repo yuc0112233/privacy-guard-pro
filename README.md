@@ -1,4 +1,4 @@
-# Privacy Guard Pro 隱私盾 PWA 0.2.3
+# Privacy Guard Pro 隱私盾 PWA 0.2.4
 
 ## 目前功能
 - 本機瀏覽器環境檢查：HTTPS、Do Not Track、本站 Cookie 與 Local Storage 可見數量。
@@ -7,8 +7,8 @@
 - 個人自訂網域封鎖提醒清單（僅在本工具內比對，不會封鎖瀏覽器流量）。
 - 最近 30 筆本機分析紀錄及 JSON 匯出。
 - 清除本工具網域可由 JavaScript 存取的資料。
-- Service Worker 離線快取。
-- 嚴格內容安全政策：禁止 inline JavaScript/CSS，僅允許本站腳本與樣式。
+- Service Worker 僅快取明確列入白名單的靜態資源，並拒絕快取 `no-store`、`no-cache`、`private` 或 `Vary: *` 回應。
+- 內容安全政策：禁止 inline JavaScript/CSS、物件、框架及表單送出；Referrer 設為 no-referrer。GitHub Pages 的 meta CSP 無法設定所有 HTTP response headers，仍有平台限制。
 - GitHub Actions 自動化語法、回歸、plist 檢查及無簽署 iOS Simulator 編譯。
 
 ## 重要限制
