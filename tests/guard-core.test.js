@@ -281,3 +281,22 @@ test('phishing feed automation keeps its key in Actions secrets and validates bo
  assert.ok(!sw.includes("'threat-feed.json'"),'live threat feed must not be cached indefinitely by the service worker');
  assert.ok(html.includes('threat-intel.js'));
 });
+
+
+test('threat intelligence refuses stale feeds instead of treating old data as a clean result',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
+ const feed={schemaVersion:1,source:'PhishTank',generatedAt:new Date(Date.now()-72*60*60*1000).toISOString(),entryCount:0,urls:[]};
+ const context={
+  window:{},
+  document:{baseURI:'https://example.test/'},
+  URL,
+  Map,
+  Date,
+  Number,
+  fetch:async()=>({ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)})
+ };
+ vm.runInNewContext(source,context);
+ const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
+ assert.equal(result.status,'unavailable');
+ assert.ok(result.reason.includes('48 小時'));
+});
