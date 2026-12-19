@@ -555,16 +555,19 @@ test('PWA CSP does not allow inline scripts, eval, wildcard sources or remote sc
 });
 
 
-test('CI repeats regression tests three times and compiles the embedded feed updater',()=>{
+test('CI repeats regression tests three times and runs the security toolchain',()=>{
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/quality.yml'),'utf8');
  assert.ok(workflow.includes('Run regression and configuration tests three times'));
  assert.ok(workflow.includes('for pass in 1 2 3'));
  assert.ok(workflow.includes('Compile 165 feed updater and run Python security tests'));
  assert.ok(workflow.includes('python3 -m py_compile scripts/update_165_feed.py'));
  assert.ok(workflow.includes("python3 -m unittest discover -s tests -p 'test_*.py'"));
- assert.ok(workflow.includes('Scan repository history for exposed secrets with Gitleaks'));
+ assert.ok(workflow.includes('Scan working tree and full Git history for exposed secrets with Gitleaks'));
  assert.ok(workflow.includes('github.com/zricethezav/gitleaks/v8@v8.26.0'));
- assert.ok(workflow.includes('gitleaks" git --redact --exit-code 1 .'));
+ assert.ok(workflow.includes('gitleaks" dir --redact --report-format json'));
+ assert.ok(workflow.includes('gitleaks" git --redact --report-format json'));
+ assert.ok(workflow.includes('gitleaks-dir.json'));
+ assert.ok(workflow.includes('gitleaks-git.json'));
  assert.ok(workflow.includes('Validate GitHub Actions workflows with actionlint'));
  assert.ok(workflow.includes('github.com/rhysd/actionlint/cmd/actionlint@v1.7.7'));
  assert.ok(workflow.includes('actionlint" -color .github/workflows/*.yml'));
