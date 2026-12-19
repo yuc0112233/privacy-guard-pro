@@ -57,3 +57,15 @@ test('all JavaScript files and inline page script parse',()=>{
  assert.ok(scripts.length>=1,'inline page script should be found');
  for(let i=0;i<scripts.length;i++) new vm.Script(scripts[i],{filename:'index-inline-'+i+'.js'});
 });
+
+test('native Safari extension scaffold has matching principal class and rule resource',()=>{
+ const handler=fs.readFileSync(path.join(__dirname,'../ios/SafariContentBlocker/ActionRequestHandler.swift'),'utf8');
+ const plist=fs.readFileSync(path.join(__dirname,'../ios/SafariContentBlocker/Info.plist.example'),'utf8');
+ const app=fs.readFileSync(path.join(__dirname,'../ios/App/ContentBlockerController.swift'),'utf8');
+ assert.ok(handler.includes('class ActionRequestHandler'));
+ assert.ok(handler.includes('forResource: "blocker-list"'));
+ assert.ok(plist.includes('com.apple.Safari.content-blocker'));
+ assert.ok(plist.includes('$(PRODUCT_MODULE_NAME).ActionRequestHandler'));
+ assert.ok(app.includes('SFContentBlockerManager.reloadContentBlocker'));
+ assert.ok(app.includes('SFContentBlockerManager.getStateOfContentBlocker'));
+});
