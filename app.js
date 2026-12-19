@@ -90,6 +90,7 @@
       out.textContent='本機分析完成，正在比對釣魚網址資料庫…';
       let reputation={status:'unavailable',reason:'威脅資料庫模組未載入。'};
       if(result.valid&&window.PrivacyGuardThreats) reputation=await window.PrivacyGuardThreats.lookup(result.url);
+      else if(!result.valid) reputation={status:'invalid'};
       const dbText=reputation.status==='match'?'\n威脅資料庫：命中 PhishTank 已驗證釣魚網址，編號 '+reputation.phishId+'。':
         reputation.status==='no_match'?'\n威脅資料庫：未命中 PhishTank 已驗證清單；未命中不代表安全。':
         reputation.status==='invalid'?'\n威脅資料庫：網址格式無效，未進行比對。':'\n威脅資料庫：目前無法使用（'+reputation.reason+'）。本次只有本機結構分析，不能視為安全。';
