@@ -158,11 +158,3 @@ jobs:
           launched = run(["xcrun", "simctl", "launch", device_id, "com.yuc0112233.privacyguardpro"], 60)
           print("Simulator launched Privacy Guard Pro:", launched.stdout.strip())
           PY
-        run: |
-          APP_PATH=$(find "$RUNNER_TEMP/PrivacyGuardDerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "PrivacyGuardPro.app" -print -quit)
-          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); devices=[d for group in data["devices"].values() for d in group if d.get("isAvailable") and d.get("name","").startswith("iPhone")]; print(devices[0]["udid"] if devices else "")')
-          test -n "$DEVICE_ID"
-          xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
-          xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcrun simctl install "$DEVICE_ID" "$APP_PATH"
-          xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro
