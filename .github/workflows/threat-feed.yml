@@ -34,6 +34,7 @@ jobs:
           import ipaddress
           import json
           import pathlib
+          import urllib.error
           import urllib.parse
           import urllib.request
 
@@ -42,16 +43,38 @@ jobs:
           LIMIT = 32 * 1024 * 1024
           headers = {"User-Agent": "Privacy-Guard-Pro/0.2.6 (Taiwan 165 open-data client)", "Accept": "application/json,text/csv,*/*"}
 
+          def is_government_https(url):
+              try:
+                  parsed = urllib.parse.urlsplit(url)
+                  host = (parsed.hostname or "").lower().rstrip(".")
+                  port = parsed.port
+                  return (parsed.scheme == "https" and
+                          (host == "gov.tw" or host.endswith(".gov.tw")) and
+                          parsed.username is None and parsed.password is None and
+                          port in (None, 443))
+              except ValueError:
+                  return False
+
+          class GovernmentRedirectHandler(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  if not is_government_https(newurl):
+                      raise urllib.error.URLError("Refusing redirect outside HTTPS gov.tw")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          government_opener = urllib.request.build_opener(GovernmentRedirectHandler())
+
           def get(url, accept):
+              if not is_government_https(url):
+                  raise SystemExit("Refusing non-government or non-HTTPS request URL: " + str(url))
               req = urllib.request.Request(url, headers={**headers, "Accept": accept})
-              with urllib.request.urlopen(req, timeout=45) as response:
-                  final = urllib.parse.urlsplit(response.geturl())
-                  if final.scheme != "https" or not (final.hostname == "gov.tw" or final.hostname.endswith(".gov.tw")):
-                      raise SystemExit("Refusing non-government or non-HTTPS resource URL: " + response.geturl())
+              with government_opener.open(req, timeout=45) as response:
+                  final_url = response.geturl()
+                  if not is_government_https(final_url):
+                      raise SystemExit("Refusing non-government or non-HTTPS resource URL: " + final_url)
                   data = response.read(LIMIT + 1)
               if len(data) > LIMIT:
                   raise SystemExit("165 source response exceeds 32 MiB safety limit")
-              return data, response.geturl()
+              return data, final_url
 
           metadata_bytes, _ = get(META_URL, "application/json")
           metadata = json.loads(metadata_bytes.decode("utf-8-sig"))
