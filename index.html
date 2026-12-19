@@ -10,7 +10,7 @@
 </style>
 </head>
 <body><main>
-<header><div class="logo">盾</div><div><h1>Privacy Guard Pro</h1><p>隱私盾 · iPhone 網頁防護工具 0.2.0</p></div></header>
+<header><div class="logo">盾</div><div><h1>Privacy Guard Pro</h1><p>隱私盾 · iPhone 網頁防護工具 0.2.1</p></div></header>
 <section class="hero"><div><div class="small">本機隱私檢查概況</div><h2 style="margin:5px 0">你的瀏覽環境</h2><div class="small" id="summary">正在檢查此瀏覽器可提供的資訊…</div></div><div style="text-align:center"><div class="score" id="score">--</div><div class="small">參考分數 / 100</div></div></section>
 <section class="grid"><div class="tile"><span>Cookie（本站）</span><b id="cookies">--</b><span>目前網域可讀取項目</span></div><div class="tile"><span>Local Storage（本站）</span><b id="local">--</b><span>目前網域儲存項目</span></div><div class="tile"><span>Do Not Track</span><b id="dnt">--</b><span>瀏覽器偏好訊號</span></div><div class="tile"><span>安全連線</span><b id="https">--</b><span>目前頁面連線狀態</span></div></section>
 <section class="card"><h2>快速隱私檢查</h2><div id="checks"></div><div class="result" id="runtimeStatus" role="status" aria-live="polite" style="margin-top:10px">正在啟動檢查程式…</div><div class="actions"><button id="refresh">重新檢查</button><button class="secondary" id="ipBtn">查詢公開 IP</button></div><p class="note">公開 IP 查詢會向第三方服務 ipify 發出請求；只有按下按鈕才會查詢。</p><div class="result" id="ipResult">尚未查詢公開 IP。</div></section>
@@ -19,7 +19,7 @@
 <section class="card"><h2>iPhone 安全設定清單</h2><label class="check"><input type="checkbox"> 開啟 iOS 自動更新</label><label class="check"><input type="checkbox"> 檢查 Safari「防止跨網站追蹤」設定</label><label class="check"><input type="checkbox"> 檢查 Safari「隱藏 IP 位址」設定（若方案支援）</label><label class="check"><input type="checkbox"> 為 Apple 帳號啟用雙重認證</label><label class="check"><input type="checkbox"> 移除不認識的描述檔與 VPN 設定</label><p class="note">勾選狀態只保存在目前瀏覽器工作階段；請到 iPhone「設定」中確認實際狀態。</p></section>
 <section class="card"><h2>能力與限制</h2><p class="note">這是 PWA 網頁工具，不是防毒軟體。它不能攔截其他 App 流量、掃描整台 iPhone、讀取其他網站的儲存資料，亦不會在背景監控所有連線。Safari 內容阻擋與系統級 DNS/VPN 防護需另行開發原生元件及取得相應權限。</p></section>
 <footer>Privacy Guard Pro · 版本 0.2.0 · 資料優先留在你的裝置</footer>
-</main><script src="./guard.js" defer></script><script>
+</main><script src="./guard-core.js" defer></script><script src="./guard.js" defer></script><script>
 (function(){
   'use strict';
   const $ = function(id){ return document.getElementById(id); };
