@@ -57,6 +57,7 @@ jobs:
           ext = plistlib.load(open(sys.argv[2], "rb"))
           rules = json.load(open(sys.argv[3], "r", encoding="utf-8"))
           assert ext["CFBundleIdentifier"] == app["CFBundleIdentifier"] + ".SafariContentBlocker"
+          assert "NSExtension" in ext, f"Extension Info.plist missing NSExtension; found keys: {sorted(ext)}"
           assert ext["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.Safari.content-blocker"
           assert "ActionRequestHandler" in ext["NSExtension"]["NSExtensionPrincipalClass"]
           assert isinstance(rules, list) and len(rules) > 0
