@@ -16,9 +16,14 @@ targets:
       - path: App
     info:
       path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro
+        MARKETING_VERSION: "0.3.1"
+        CURRENT_PROJECT_VERSION: "1"
     dependencies:
       - target: PrivacyGuardProSafariContentBlocker
         embed: true
@@ -35,9 +40,13 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.content-blocker
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker
+        MARKETING_VERSION: "0.3.1"
+        CURRENT_PROJECT_VERSION: "1"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         GENERATE_INFOPLIST_FILE: YES
