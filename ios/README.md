@@ -5,7 +5,7 @@
 - SafariContentBlocker/Info.plist.example：Safari Content Blocker Extension 必要的 Extension Point 與 Principal Class 設定。
 - SafariContentBlocker/blocker-list.json：保守追蹤網域規則原型，需加入 Extension target 的 Copy Bundle Resources。
 - App/ContentBlockerController.swift：查詢 Safari Content Blocker 狀態及要求重新載入規則。
-- App/Info.plist.keys.example：主 App 必須設定 Extension 的實際 Bundle Identifier。
+- Extension Bundle ID 由主 App Bundle ID 加上 .SafariContentBlocker 推導，避免兩份設定值不一致。
 - DNS/README.md：DNS Settings 與 DNS Proxy 的技術選型及驗收條件。
 
 ## Xcode 專案整合步驟（尚未編譯）
