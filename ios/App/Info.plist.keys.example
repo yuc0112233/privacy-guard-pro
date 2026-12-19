@@ -1,0 +1,6 @@
+Add this key to the containing iOS app's Info.plist after choosing the real extension bundle identifier:
+
+<key>PrivacyGuardContentBlockerBundleIdentifier</key>
+<string>YOUR_APP_BUNDLE_ID.SafariContentBlocker</string>
+
+Replace the example value with the exact PRODUCT_BUNDLE_IDENTIFIER configured for the Safari Content Blocker Extension target. Do not leave the placeholder in a release build.
