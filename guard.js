@@ -7,7 +7,7 @@ function state(){
  try{
   const s=JSON.parse(localStorage.getItem(KEY)||'{"block":[],"history":[]}');
   const block=Array.isArray(s.block)?s.block.map(d=>Core.normalizeDomain(d)).filter(Boolean).slice(0,200):[];
-  const history=Array.isArray(s.history)?s.history.filter(x=>x&&typeof x.host==='string'&&typeof x.level==='string'&&typeof x.time==='string'&&Number.isFinite(x.score)).slice(0,30):[];
+  const history=Array.isArray(s.history)?s.history.filter(x=>x&&typeof x.host==='string'&&x.host.length<=253&&typeof x.level==='string'&&x.level.length<=100&&typeof x.time==='string'&&x.time.length<=40&&Number.isFinite(x.score)&&x.score>=0&&x.score<=100).slice(0,30):[];
   return {block,history};
  }catch(e){return {block:[],history:[]};}
 }
