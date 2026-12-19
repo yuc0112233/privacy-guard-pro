@@ -146,7 +146,7 @@ def main():
         raise SystemExit("Cannot decode official CSV as UTF-8 or Big5")
 
     try:
-        dialect = csv.Sniffer().sniff(decoded[:8192], delimiters=",;\\t")
+        dialect = csv.Sniffer().sniff(decoded[:8192], delimiters=",;\t")
     except csv.Error:
         dialect = csv.excel
     reader = csv.DictReader(io.StringIO(decoded), dialect=dialect)
@@ -206,7 +206,7 @@ def main():
             pass
 
     output_path.write_text(
-        json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     print("Validated " + str(len(domains)) + " unique domains from Taiwan Police 165 dataset 176455.")
@@ -215,11 +215,11 @@ def main():
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as summary:
             summary.write(
-                "## Taiwan Police 165 feed updated\\n\\n"
-                "- Dataset: [176455](https://data.gov.tw/dataset/176455)\\n"
-                "- Unique domains: " + str(len(domains)) + "\\n"
-                "- Source modified date: " + str(source_modified) + "\\n"
-                "- License: Government Open Data License v1.0\\n"
+                "## Taiwan Police 165 feed updated\n\n"
+                "- Dataset: [176455](https://data.gov.tw/dataset/176455)\n"
+                "- Unique domains: " + str(len(domains)) + "\n"
+                "- Source modified date: " + str(source_modified) + "\n"
+                "- License: Government Open Data License v1.0\n"
             )
 
 
