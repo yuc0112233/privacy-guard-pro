@@ -1,4 +1,4 @@
-# Privacy Guard Pro 隱私盾 PWA 0.2.1
+# Privacy Guard Pro 隱私盾 PWA 0.2.2
 
 ## 目前功能
 - 本機瀏覽器環境檢查：HTTPS、Do Not Track、本站 Cookie 與 Local Storage 可見數量。
@@ -8,7 +8,7 @@
 - 最近 30 筆本機分析紀錄及 JSON 匯出。
 - GitHub Actions 自動化語法檢查與回歸測試。
 - 清除本工具網域可由 JavaScript 存取的資料。
-- Service Worker 離線快取。
+- Service Worker 離線快取。\n- 嚴格內容安全政策：禁止 inline JavaScript/CSS，僅允許本站腳本與樣式。\n- 原生 Safari Content Blocker 與 DNS Settings 程式骨架，透過 GitHub-hosted macOS runner 進行 Simulator 編譯。
 
 ## 重要限制
 這是 PWA，不是原生 iOS 防毒或系統級防火牆。網址風險分數是本機啟發式線索，不是惡意網站信譽判定，不可據此保證安全。自訂封鎖清單只提供本工具內的警示，不會攔截 Safari 或其他 App 的連線。PWA 無法讀取其他 App 資料、其他網站 Cookie、Safari 系統設定或全裝置網路流量。IP 查詢按鈕會將使用者的連線 IP 傳送給所選第三方服務。
