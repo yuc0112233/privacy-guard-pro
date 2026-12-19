@@ -47,7 +47,62 @@
       showRuntime('隱私檢查發生錯誤：'+(e&&e.message?e.message:String(e)),true);
     }
   }
-  function bindActions(){
+
+  async function runQuickScan(){
+    const button=$('scanNow'),list=$('scanResults'),state=$('scanState'),progress=$('scanProgress'),bar=$('scanProgressBar'),summary=$('scanSummary');
+    if(!button||!list||!state||!progress||!bar||!summary)return;
+    const total=6,checks=[];
+    button.disabled=true;button.textContent='掃描進行中…';list.replaceChildren();
+    state.textContent='正在掃描';summary.textContent='正在檢查可讀取的安全項目，請稍候…';
+    progress.textContent='0 / '+total+' 項';bar.className='';
+    function add(title,status,detail,level){
+      checks.push({level});
+      const item=document.createElement('div');item.className='scan-result '+level;
+      const mark=document.createElement('span');mark.className='scan-mark';mark.textContent=level==='good'?'✓':level==='bad'?'!':'•';
+      const body=document.createElement('div');body.className='scan-result-copy';
+      const heading=document.createElement('b');heading.textContent=title;
+      const desc=document.createElement('span');desc.textContent=detail;
+      const tag=document.createElement('strong');tag.className='scan-tag';tag.textContent=status;
+      body.append(heading,desc);item.append(mark,body,tag);list.append(item);
+      progress.textContent=checks.length+' / '+total+' 項';bar.className='p'+checks.length;
+    }
+    const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
+    try{
+      await pause();
+      const secure=location.protocol==='https:'||location.hostname==='localhost';
+      add('安全連線',secure?'正常':'需注意',secure?'目前頁面使用 HTTPS。':'目前頁面不是 HTTPS，請確認網址與連線。',secure?'good':'bad');
+      await pause();
+      let storageOK=false;
+      try{const key='pgp_scan_probe';localStorage.setItem(key,'1');storageOK=localStorage.getItem(key)==='1';localStorage.removeItem(key);}catch(_){storageOK=false;}
+      add('本機儲存空間',storageOK?'正常':'無法讀取',storageOK?'隱私盾可讀寫自己的網站儲存空間。':'瀏覽器限制或無法使用本機儲存空間。',storageOK?'good':'warn');
+      await pause();
+      let workerOK=false;
+      try{if('serviceWorker' in navigator){const registration=await navigator.serviceWorker.getRegistration();workerOK=!!(registration&&(registration.active||registration.waiting||registration.installing));}}catch(_){workerOK=false;}
+      add('離線防護元件',workerOK?'已啟用':'尚未啟用',workerOK?'已找到本工具的 Service Worker。':'尚未找到作用中的離線元件，請保持網路並重新整理。',workerOK?'good':'warn');
+      await pause();
+      let reputation={status:'unavailable',reason:'165 資料庫模組未載入。'};
+      if(window.PrivacyGuardThreats)reputation=await window.PrivacyGuardThreats.lookup(location.href);
+      if(reputation.status==='match')add('165 官方涉詐清單','命中風險','目前網站網域命中警政署 165 清單：'+reputation.domain,'bad');
+      else if(reputation.status==='no_match')add('165 官方涉詐清單','未命中','目前網站未命中清單；未命中不代表安全。','good');
+      else add('165 官方涉詐清單','暫不可用',reputation.reason||'資料庫目前無法驗證，不能視為安全。','warn');
+      await pause();
+      const urlResult=window.PrivacyGuardCore?window.PrivacyGuardCore.analyzeUrl(location.href):null;
+      if(urlResult&&urlResult.valid)add('目前網站網址分析',urlResult.score>=50?'高風險線索':urlResult.score>=25?'需提高警覺':'未見明顯線索','風險線索 '+urlResult.score+'/100。'+(urlResult.flags.length?' '+urlResult.flags.join('；'):' 未發現內建結構規則。'),urlResult.score>=50?'bad':urlResult.score>=25?'warn':'good');
+      else add('目前網站網址分析','無法分析','網址格式無法由本機規則解析。','warn');
+      await pause();
+      const online=navigator.onLine!==false;
+      add('網路連線狀態',online?'已連線':'目前離線',online?'瀏覽器回報目前有網路連線。':'目前可能離線，線上威脅資料更新不可用。',online?'good':'warn');
+      const bad=checks.filter(x=>x.level==='bad').length,warn=checks.filter(x=>x.level==='warn').length;
+      state.textContent='掃描完成 · '+new Date().toLocaleString();
+      summary.textContent=bad?'發現 '+bad+' 項需要優先處理'+(warn?'，另有 '+warn+' 項需確認。':'。'):warn?'未發現明確命中，但有 '+warn+' 項無法完整確認。':'本次可檢查項目均通過。這不代表整台 iPhone 絕對安全。';
+      progress.textContent=total+' / '+total+' 項完成';bar.className='p6';
+    }catch(error){
+      state.textContent='掃描中斷';summary.textContent='掃描遇到錯誤：'+(error&&error.message?error.message:'未知錯誤')+'。請重新執行。';
+    }finally{
+      button.disabled=false;button.innerHTML='<span class="scan-button-icon" aria-hidden="true">↻</span>重新掃描';
+    }
+  }
+\n  function bindActions(){\n    const scanButton=$('scanNow');\n    if(scanButton)scanButton.addEventListener('click',runQuickScan);
     const refresh=$('refresh');
     if(refresh) refresh.addEventListener('click',inspect);
     const ipButton=$('ipBtn');
