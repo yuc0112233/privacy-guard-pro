@@ -37,7 +37,7 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_*.py'
       - name: Scan repository history for exposed secrets with Gitleaks
         run: |
-          go install github.com/gitleaks/gitleaks/v8@v8.26.0
+          go install github.com/zricethezav/gitleaks/v8@v8.26.0
           "$HOME/go/bin/gitleaks" git --redact --exit-code 1 .
       - name: Run regression and configuration tests three times
         run: |
