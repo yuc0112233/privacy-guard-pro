@@ -491,3 +491,45 @@ test('165 workflow validates source and every redirect before making an outbound
  assert.ok(workflow.includes('if not is_government_https(url):'));
  assert.ok(workflow.includes('government_opener.open(req, timeout=45)'));
 });
+
+
+test('published 165 feed has a consistent sorted unique set of valid ASCII domains',()=>{
+ const feed=JSON.parse(fs.readFileSync(path.join(__dirname,'../threat-feed.json'),'utf8'));
+ assert.equal(feed.schemaVersion,1);
+ assert.equal(feed.source,'Taiwan Police 165');
+ assert.equal(feed.datasetId,'176455');
+ assert.equal(feed.entryCount,feed.domains.length);
+ assert.ok(feed.domains.length>0);
+ assert.deepEqual(feed.domains,[...new Set(feed.domains)].sort());
+ for(const host of feed.domains){
+  assert.ok(typeof host==='string'&&host.length<=253&&host.includes('.'),String(host));
+  assert.ok(host.split('.').every(label=>label.length>0&&label.length<=63&&/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)),String(host));
+ }
+});
+
+test('Safari blocker rules are valid, third-party scoped and anchored to exact host boundaries',()=>{
+ const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'../ios/SafariContentBlocker/blocker-list.json'),'utf8'));
+ assert.ok(Array.isArray(rules)&&rules.length>0);
+ for(const rule of rules){
+  assert.equal(rule.action.type,'block');
+  assert.equal(rule.trigger['load-type'][0],'third-party');
+  assert.ok(Array.isArray(rule.trigger['resource-type'])&&rule.trigger['resource-type'].length>0);
+  const pattern=rule.trigger['url-filter'];
+  assert.ok(pattern.startsWith('^https?://'));
+  assert.ok(pattern.includes('([:/?#]|$)'));
+  assert.doesNotThrow(()=>new RegExp(pattern));
+  assert.ok(!pattern.includes('.*'));
+ }
+});
+
+test('PWA CSP does not allow inline scripts, eval, wildcard sources or remote script hosts',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const match=html.match(/Content-Security-Policy\\" content=\\"([^\\"]+)/);
+ assert.ok(match,'CSP meta tag must exist');
+ const csp=match[1];
+ assert.ok(csp.includes("default-src 'self'"));
+ assert.ok(csp.includes("script-src 'self'"));
+ assert.ok(!csp.includes("'unsafe-inline'"));
+ assert.ok(!csp.includes("'unsafe-eval'"));
+ assert.ok(!csp.includes('*'));
+});
