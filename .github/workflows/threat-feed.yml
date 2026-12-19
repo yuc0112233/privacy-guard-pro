@@ -1,17 +1,17 @@
-name: Update phishing threat feed
+name: Update Taiwan 165 scam-domain feed
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '23 2 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: privacy-guard-phishing-feed
+  group: privacy-guard-165-feed
   cancel-in-progress: false
 
 jobs:
@@ -19,121 +19,142 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: true
-      - name: Download and validate PhishTank feed
-        env:
-          PHISHTANK_API_KEY: ${{ secrets.PHISHTANK_API_KEY }}
+      - name: Download current 165 dataset resource and validate
         run: |
           python3 - <<'PY'
-          import bz2
+          import csv
           import datetime
           import io
+          import ipaddress
           import json
-          import os
           import pathlib
-          import sys
-          import urllib.error
           import urllib.parse
           import urllib.request
 
-          key = os.environ.get("PHISHTANK_API_KEY", "").strip()
-          if not key:
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                  summary.write("## Threat feed update skipped\n\nAdd the free PhishTank application key as the repository Actions secret `PHISHTANK_API_KEY`. No key was available, so no feed was downloaded.\n")
-              print("PHISHTANK_API_KEY is not configured; feed update skipped.")
-              sys.exit(0)
+          DATASET_ID = "176455"
+          META_URL = "https://data.gov.tw/api/v2/rest/dataset/" + DATASET_ID
+          LIMIT = 32 * 1024 * 1024
+          headers = {"User-Agent": "Privacy-Guard-Pro/0.2.6 (Taiwan 165 open-data client)", "Accept": "application/json,text/csv,*/*"}
 
-          encoded_key = urllib.parse.quote(key, safe="")
-          endpoint = "https://data.phishtank.com/data/" + encoded_key + "/online-valid.json.bz2"
-          headers = {
-              "User-Agent": "phishtank/privacy-guard-pro",
-              "Accept": "application/x-bzip2"
-          }
-          target = pathlib.Path("threat-feed.json")
-          current = {}
-          if target.exists():
+          def get(url, accept):
+              req = urllib.request.Request(url, headers={**headers, "Accept": accept})
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  final = urllib.parse.urlsplit(response.geturl())
+                  if final.scheme != "https" or not (final.hostname == "gov.tw" or final.hostname.endswith(".gov.tw")):
+                      raise SystemExit("Refusing non-government or non-HTTPS resource URL: " + response.geturl())
+                  data = response.read(LIMIT + 1)
+              if len(data) > LIMIT:
+                  raise SystemExit("165 source response exceeds 32 MiB safety limit")
+              return data, response.geturl()
+
+          metadata_bytes, _ = get(META_URL, "application/json")
+          metadata = json.loads(metadata_bytes.decode("utf-8-sig"))
+
+          def find_dataset(obj):
+              if isinstance(obj, dict):
+                  if str(obj.get("datasetId", obj.get("dataset_id", ""))) == DATASET_ID:
+                      return obj
+                  for value in obj.values():
+                      found = find_dataset(value)
+                      if found: return found
+              elif isinstance(obj, list):
+                  for value in obj:
+                      found = find_dataset(value)
+                      if found: return found
+              return None
+
+          dataset = find_dataset(metadata) or (metadata if isinstance(metadata, dict) else None)
+          if not isinstance(dataset, dict):
+              raise SystemExit("Cannot locate dataset 176455 in official metadata response")
+          title = str(dataset.get("title", ""))
+          if "165" not in title or "停止解析" not in title:
+              raise SystemExit("Dataset title does not match the expected Taiwan Police 165 suspended-domain dataset")
+          distributions = dataset.get("distribution") or dataset.get("distributions") or []
+          if isinstance(distributions, dict): distributions = [distributions]
+          candidates = []
+          for item in distributions:
+              if not isinstance(item, dict): continue
+              fmt = str(item.get("resourceFormat", "")).upper()
+              url = item.get("resourceDownloadUrl") or item.get("resourceDownloadURL")
+              if fmt == "CSV" and isinstance(url, str) and url.startswith("https://"):
+                  candidates.append((url, item))
+          if not candidates:
+              raise SystemExit("No HTTPS CSV resource was found in current official dataset metadata")
+          resource_url, resource_meta = candidates[0]
+          raw, final_url = get(resource_url, "text/csv,application/octet-stream,*/*")
+          text = None
+          for encoding in ("utf-8-sig", "big5", "cp950"):
               try:
-                  current = json.loads(target.read_text(encoding="utf-8"))
-              except Exception:
-                  current = {}
-
-          etag = None
+                  text = raw.decode(encoding)
+                  break
+              except UnicodeDecodeError:
+                  pass
+          if text is None:
+              raise SystemExit("Cannot decode official CSV as UTF-8 or Big5")
           try:
-              request = urllib.request.Request(endpoint, headers=headers, method="HEAD")
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  etag = response.headers.get("ETag")
-          except Exception:
-              # Continue with a bounded GET if HEAD is unavailable.
-              pass
-
-          if etag and etag == current.get("etag") and current.get("entryCount", 0) > 0:
-              print("PhishTank ETag unchanged; keeping the existing feed.")
-              sys.exit(0)
-
-          request = urllib.request.Request(endpoint, headers=headers, method="GET")
-          with urllib.request.urlopen(request, timeout=60) as response:
-              compressed = response.read(64 * 1024 * 1024 + 1)
-              response_etag = response.headers.get("ETag") or etag
-
-          if len(compressed) > 64 * 1024 * 1024:
-              raise SystemExit("Compressed PhishTank feed exceeds the 64 MiB safety limit.")
-
-          chunks = []
-          total = 0
-          with bz2.BZ2File(io.BytesIO(compressed)) as source:
-              while True:
-                  chunk = source.read(1024 * 1024)
-                  if not chunk:
-                      break
-                  total += len(chunk)
-                  if total > 128 * 1024 * 1024:
-                      raise SystemExit("Decompressed feed exceeds the 128 MiB safety limit.")
-                  chunks.append(chunk)
-
-          payload = json.loads(b"".join(chunks).decode("utf-8"))
-          if not isinstance(payload, list):
-              raise SystemExit("Unexpected PhishTank response format; expected a JSON array.")
-
-          records = {}
-          for item in payload:
-              if not isinstance(item, dict) or item.get("verified") != "yes" or item.get("online") != "yes":
-                  continue
-              value = item.get("url")
-              if not isinstance(value, str) or len(value) > 2048:
+              dialect = csv.Sniffer().sniff(text[:8192], delimiters=",;\t")
+          except csv.Error:
+              dialect = csv.excel
+          reader = csv.DictReader(io.StringIO(text), dialect=dialect)
+          if not reader.fieldnames:
+              raise SystemExit("Official CSV has no header")
+          domain_column = next((name for name in reader.fieldnames if name and ("網域" in name or name.strip().lower() in ("domain", "website_domain"))), None)
+          if not domain_column:
+              raise SystemExit("Cannot find expected 網域/domain column. Headers: " + repr(reader.fieldnames))
+          domains = set()
+          rows = 0
+          for row in reader:
+              rows += 1
+              if rows > 500000:
+                  raise SystemExit("CSV exceeds 500,000-row safety limit")
+              value = (row.get(domain_column) or "").strip()
+              if not value or len(value) > 253 or "*" in value or "/" in value or " " in value:
                   continue
               try:
-                  parsed = urllib.parse.urlsplit(value)
-                  if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
-                      continue
+                  host = urllib.parse.urlsplit(value if "://" in value else "https://" + value).hostname
+                  if not host: continue
+                  host = host.rstrip(".").lower().encode("idna").decode("ascii")
+                  if len(host) > 253 or "." not in host: continue
+                  ipaddress.ip_address(host)
+                  continue
+              except ValueError:
+                  pass
               except Exception:
                   continue
-              phish_id = item.get("phish_id")
-              if not isinstance(phish_id, (str, int)):
+              labels = host.split(".")
+              if any(not label or len(label) > 63 or label.startswith("-") or label.endswith("-") or not all(c.isalnum() or c == "-" for c in label) for label in labels):
                   continue
-              records[value] = {"url": value, "phish_id": str(phish_id)}
-
-          if len(records) > 250000:
-              raise SystemExit("PhishTank feed exceeds the 250,000-entry safety limit.")
-          if not records:
-              raise SystemExit("PhishTank returned no verified online entries; refusing to replace the existing feed.")
-
-          generated = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+              domains.add(host)
+          if not domains:
+              raise SystemExit("No valid domains parsed; refusing to overwrite the last known feed")
+          if len(domains) > 300000:
+              raise SystemExit("Domain count exceeds 300,000 safety limit")
+          now = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+          source_modified = dataset.get("modifiedDate") or dataset.get("modified") or dataset.get("modifiedDateTime")
           output = {
               "schemaVersion": 1,
-              "source": "PhishTank",
-              "sourceUrl": "https://phishtank.org/",
-              "generatedAt": generated,
-              "etag": response_etag,
-              "entryCount": len(records),
-              "urls": sorted(records.values(), key=lambda row: row["url"])
+              "source": "Taiwan Police 165",
+              "datasetId": DATASET_ID,
+              "datasetTitle": title,
+              "sourceUrl": "https://data.gov.tw/dataset/176455",
+              "license": "政府資料開放授權條款-第1版",
+              "generatedAt": now,
+              "sourceUpdatedAt": source_modified,
+              "resourceUrl": final_url,
+              "entryCount": len(domains),
+              "domains": sorted(domains)
           }
-          target.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-          print("Validated " + str(len(records)) + " verified online phishing URLs.")
+          pathlib.Path("threat-feed.json").write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+          print("Validated " + str(len(domains)) + " unique domains from Taiwan Police 165 dataset 176455.")
+          print("Source metadata modified date: " + str(source_modified))
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Taiwan Police 165 feed updated\n\n- Dataset: [176455](https://data.gov.tw/dataset/176455)\n- Unique domains: " + str(len(domains)) + "\n- Source modified date: " + str(source_modified) + "\n- License: Government Open Data License v1.0\n")
           PY
       - name: Commit feed when changed
         run: |
@@ -141,9 +162,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add threat-feed.json
           if git diff --cached --quiet; then
-            echo "Threat feed unchanged; no commit required."
+            echo "165 feed unchanged; no commit required."
           else
-            git commit -m "chore: update verified phishing threat feed"
+            git commit -m "chore: update Taiwan Police 165 scam-domain feed"
             git push origin HEAD:main
           fi
 
@@ -160,7 +181,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out latest source and threat feed
+      - name: Check out latest source and 165 feed
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
