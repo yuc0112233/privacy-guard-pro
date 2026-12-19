@@ -83,7 +83,8 @@ self.addEventListener('fetch', event => {
         }
         return response;
       } catch (_) {
-        const cached = await caches.match(INDEX_URL);
+        const cache = await caches.open(CACHE);
+        const cached = await cache.match(INDEX_URL);
         if (cached) return cached;
         return new Response('目前離線，且尚無可用的離線首頁。', {
           status: 503,
@@ -96,7 +97,8 @@ self.addEventListener('fetch', event => {
 
   if (!url.search && !url.hash && STATIC_PATHS.has(url.pathname)) {
     event.respondWith((async () => {
-      const cached = await caches.match(url.href);
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(url.href);
       if (cached) return cached;
       const response = await fetch(request);
       await storeIfCacheable(url.href, response);
