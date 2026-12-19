@@ -94,3 +94,17 @@ test('XcodeGen project defines app, embedded Safari extension and matching bundl
  assert.ok(appInfo.includes('com.example.PrivacyGuardPro.SafariContentBlocker'));
  assert.ok(app.includes('state.isEnabled'));
 });
+
+test('DNS protection is explicit opt-in and uses the documented malware-only resolver',()=>{
+ const dns=fs.readFileSync(path.join(__dirname,'../ios/App/DNSProtectionController.swift'),'utf8');
+ const app=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardProApp.swift'),'utf8');
+ const ent=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardPro.entitlements'),'utf8');
+ const project=fs.readFileSync(path.join(__dirname,'../ios/project.yml'),'utf8');
+ assert.ok(dns.includes('https://security.cloudflare-dns.com/dns-query'));
+ assert.ok(dns.includes('"1.1.1.2", "1.0.0.2"'));
+ assert.ok(dns.includes('saveToPreferences'));
+ assert.ok(dns.includes('removeFromPreferences'));
+ assert.ok(app.includes('安裝 Cloudflare 惡意網域 DNS 設定'));
+ assert.ok(ent.includes('<string>dns-settings</string>'));
+ assert.ok(project.includes('CODE_SIGN_ENTITLEMENTS: App/PrivacyGuardPro.entitlements'));
+});
