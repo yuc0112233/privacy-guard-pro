@@ -65,8 +65,10 @@ private struct ContentView: View {
                 Text("DNS 防護會把裝置 DNS 查詢交給 Cloudflare 1.1.1.1 for Families 的惡意網域過濾服務。只在你主動安裝後才建立設定；仍須到 iOS 設定中手動啟用。服務會處理 DNS 查詢資料，且無法攔截所有威脅。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Link("閱讀 Cloudflare 1.1.1.1 DNS 隱私承諾", destination: URL(string: "https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/")!)
-                    .font(.footnote)
+                if let privacyURL = URL(string: "https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/") {
+                    Link("閱讀 Cloudflare 1.1.1.1 DNS 隱私承諾", destination: privacyURL)
+                        .font(.footnote)
+                }
 
                 Text("Safari 內容阻擋器也必須到 iPhone 設定中手動啟用。")
                     .font(.footnote)
