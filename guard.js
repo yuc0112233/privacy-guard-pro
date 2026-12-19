@@ -3,7 +3,14 @@
 const KEY='pgp_guard_state_v021';
 const Core=window.PrivacyGuardCore;
 const $=id=>document.getElementById(id);
-function state(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{"block":[],"history":[]}');return {block:Array.isArray(s.block)?s.block:[],history:Array.isArray(s.history)?s.history:[]};}catch(e){return {block:[],history:[]};}}
+function state(){
+ try{
+  const s=JSON.parse(localStorage.getItem(KEY)||'{"block":[],"history":[]}');
+  const block=Array.isArray(s.block)?s.block.map(d=>Core.normalizeDomain(d)).filter(Boolean).slice(0,200):[];
+  const history=Array.isArray(s.history)?s.history.filter(x=>x&&typeof x.host==='string'&&typeof x.level==='string'&&typeof x.time==='string'&&Number.isFinite(x.score)).slice(0,30):[];
+  return {block,history};
+ }catch(e){return {block:[],history:[]};}
+}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true;}catch(e){return false;}}
 function addUI(){
  const section=document.createElement('section');section.className='card';section.id='advancedGuard';
@@ -30,7 +37,7 @@ function init(){
  $('addBlock').addEventListener('click',()=>{
   const d=Core.normalizeDomain($('blockDomain').value);
   if(!d){$('blockList').textContent='網域格式無效。請輸入 example.com，不可包含路徑、連接埠或帳密。';return;}
-  const s=state();if(!s.block.includes(d))s.block.push(d);
+  const s=state();if(!s.block.includes(d)&&s.block.length>=200){$('blockList').textContent='自訂封鎖提醒最多 200 筆，請先移除不需要的項目。';return;}if(!s.block.includes(d))s.block.push(d);
   if(!save(s)){$('blockList').textContent='無法儲存封鎖提醒，請檢查瀏覽器儲存空間。';return;}
   $('blockDomain').value='';render();
  });
