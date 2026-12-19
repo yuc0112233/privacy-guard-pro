@@ -28,6 +28,7 @@ targets:
       - path: SafariContentBlocker/blocker-list.json
         buildPhase: resources
     info:
+      path: SafariContentBlocker/Info.plist
       properties:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.content-blocker
