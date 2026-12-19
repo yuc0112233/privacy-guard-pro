@@ -36,10 +36,36 @@ jobs:
         run: |
           python3 -m py_compile scripts/update_165_feed.py
           python3 -m unittest discover -s tests -p 'test_*.py'
-      - name: Scan repository history for exposed secrets with Gitleaks
+      - name: Scan working tree and full Git history for exposed secrets with Gitleaks
         run: |
-          go install github.com/zricethezav/gitleaks/v8@v8.26.0
-          "$HOME/go/bin/gitleaks" git --redact --exit-code 1 .
+          set +e
+          "$HOME/go/bin/gitleaks" dir --redact --report-format json --report-path "$RUNNER_TEMP/gitleaks-dir.json" --exit-code 1 .
+          DIR_STATUS=$?
+          "$HOME/go/bin/gitleaks" git --redact --report-format json --report-path "$RUNNER_TEMP/gitleaks-git.json" --exit-code 1 .
+          GIT_STATUS=$?
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+
+          for label in ("dir", "git"):
+              path = pathlib.Path(os.environ["RUNNER_TEMP"]) / f"gitleaks-{label}.json"
+              if not path.exists():
+                  print(f"{label}: no report file was produced")
+                  continue
+              findings = json.loads(path.read_text(encoding="utf-8"))
+              print(f"{label}: {len(findings)} candidate findings")
+              for finding in findings:
+                  print(
+                      str(finding.get("RuleID", "unknown")) + " | " +
+                      str(finding.get("File", "unknown")) + ":" +
+                      str(finding.get("StartLine", "?")) + " | " +
+                      str(finding.get("Commit", "working-tree"))
+                  )
+          PY
+          if [ "$DIR_STATUS" -ne 0 ] || [ "$GIT_STATUS" -ne 0 ]; then
+            exit 1
+          fi
       - name: Validate GitHub Actions workflows with actionlint
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
