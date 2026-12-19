@@ -440,3 +440,11 @@ test('165 feed workflow delegates site deployment to the repository Pages workfl
  assert.ok(!workflow.includes('deploy-pages:'));
  assert.ok(!workflow.includes('pages: write'));
 });
+
+
+test('165 feed automation rebases and retries when main changes during publication',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ assert.ok(workflow.includes('pull --rebase -X theirs origin main'));
+ assert.ok(workflow.includes('for attempt in 1 2 3'));
+ assert.ok(workflow.includes('Unable to publish the validated 165 feed after three attempts.'));
+});
