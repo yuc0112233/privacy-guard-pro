@@ -74,7 +74,7 @@
       if(!raw){out.textContent='請輸入網域，例如 example.com。';return;}
       if(!window.PrivacyGuardCore){out.textContent='網址分析模組尚未載入，請重新整理。';return;}
       const result=window.PrivacyGuardCore.analyzeUrl(raw);
-      out.textContent='結果：'+result.level+'（線索分數 '+result.score+'/100）\n網域：'+(result.host||'無法解析')+'\\n'+(result.flags.length?result.flags.join('；'):'未命中內建結構風險線索。')+'\n注意：這是本機啟發式分析，不是惡意網站資料庫，也不能證明網站安全。';
+      out.textContent='結果：'+result.level+'（線索分數 '+result.score+'/100）\n網域：'+(result.host||'無法解析')+'\n'+(result.flags.length?result.flags.join('；'):'未命中內建結構風險線索。')+'\n注意：這是本機啟發式分析，不是惡意網站資料庫，也不能證明網站安全。';
     });
     const clearButton=$('clearBtn');
     if(clearButton) clearButton.addEventListener('click',function(){
