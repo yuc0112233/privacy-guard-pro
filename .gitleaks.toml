@@ -1,0 +1,15 @@
+title = "Privacy Guard Pro secret scanning"
+
+[extend]
+useDefault = true
+
+# The official 165 feed is generated from public government data.
+# Its resource URL contains public UUID resource identifiers that trigger
+# the generic-api-key heuristic. Suppress that single rule for this one
+# generated data file only. All other Gitleaks rules remain active there.
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "Public UUID identifiers in the generated Taiwan 165 feed are not API keys"
+  paths = ['''^threat-feed\.json$''']
