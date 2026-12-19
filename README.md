@@ -1,9 +1,9 @@
-# Privacy Guard Pro 隱私盾 PWA 0.2.4
+# Privacy Guard Pro 隱私盾 PWA 0.2.5
 
 ## 目前功能
 - 本機瀏覽器環境檢查：HTTPS、Do Not Track、本站 Cookie 與 Local Storage 可見數量。
 - 使用者主動查詢公開 IP，主要服務 ipify，備援 ipwho.is。
-- 網址結構風險分析：HTTPS、IDN/Punycode、IP 網域、憑證欄位、可疑字詞、非預設連接埠等線索。
+- 網址結構風險分析：HTTPS、IDN/Punycode、IP 網域、憑證欄位、可疑字詞、非預設連接埠等線索。\n- PhishTank 已驗證且仍在線釣魚網址清單：由 GitHub Actions 每小時更新，PWA 在本機比對完整網址，不會逐筆傳送使用者輸入的網址。
 - 個人自訂網域封鎖提醒清單（僅在本工具內比對，不會封鎖瀏覽器流量）。
 - 最近 30 筆本機分析紀錄及 JSON 匯出。
 - 清除本工具網域可由 JavaScript 存取的資料。
@@ -11,8 +11,18 @@
 - 內容安全政策：禁止 inline JavaScript/CSS、物件、框架及表單送出；Referrer 設為 no-referrer。GitHub Pages 的 meta CSP 無法設定所有 HTTP response headers，仍有平台限制。
 - GitHub Actions 自動化語法、回歸、plist 檢查及無簽署 iOS Simulator 編譯。
 
-## 重要限制
-這是 PWA，不是原生 iOS 防毒或系統級防火牆。網址風險分數是本機啟發式線索，不是惡意網站信譽判定，不可據此保證安全。自訂封鎖清單只提供本工具內的警示，不會攔截 Safari 或其他 App 的連線。PWA 無法讀取其他 App 資料、其他網站 Cookie、Safari 系統設定或全裝置網路流量。IP 查詢按鈕會將使用者的連線 IP 傳送給所選第三方服務。
+
+## 啟用釣魚網址資料庫（免費）
+
+1. 到 [PhishTank](https://phishtank.org/) 建立帳號，並在 Developer / Manage Applications 申請免費 application key。
+2. 在 GitHub 開啟本專案的 Settings → Secrets and variables → Actions → New repository secret。
+3. Secret 名稱填入 `PHISHTANK_API_KEY`，值貼上 PhishTank application key。不要把金鑰貼到程式碼、公開 Issue 或聊天訊息。
+4. 到 Actions → Update phishing threat feed → Run workflow，手動執行首次更新。之後工作流程每小時檢查資料更新。
+5. 首次成功更新後，PWA 會從同一個 GitHub Pages 網域下載資料檔，並在裝置本機比對網址。使用者輸入的網址不會送往 PhishTank。
+
+若尚未設定 Secret，或資料庫下載失敗，畫面會明確顯示資料庫不可用，不會把「沒有資料」冒充成「安全」。PhishTank 官方說明資料每小時更新，並提供 JSON/BZip2 格式及 application key。請遵守其服務條款與使用政策。
+\n## 重要限制
+這是 PWA，不是原生 iOS 防毒或系統級防火牆。網址風險分數是本機啟發式線索；PhishTank 清單只涵蓋已驗證且仍在線的釣魚網址，可能漏掉新威脅或其他類型惡意網站，不可據此保證安全。自訂封鎖清單只提供本工具內的警示，不會攔截 Safari 或其他 App 的連線。PWA 無法讀取其他 App 資料、其他網站 Cookie、Safari 系統設定或全裝置網路流量。IP 查詢按鈕會將使用者的連線 IP 傳送給所選第三方服務。
 
 ## 原生 iOS 完整版路線
 1. Safari Content Blocker：以原生 iOS App 與 Content Blocker Extension 提供 Safari 內容阻擋規則。
