@@ -40,3 +40,21 @@ jobs:
       - name: Build iOS Simulator app and extension without signing
         working-directory: ios
         run: xcodebuild -project PrivacyGuardPro.xcodeproj -scheme PrivacyGuardPro -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/PrivacyGuardDerivedData" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify embedded extension and rule resource
+        run: |
+          APP_PATH=$(find "$RUNNER_TEMP/PrivacyGuardDerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "PrivacyGuardPro.app" -print -quit)
+          test -n "$APP_PATH"
+          EXT_PATH="$APP_PATH/PlugIns/PrivacyGuardProSafariContentBlocker.appex"
+          test -d "$EXT_PATH"
+          test -f "$EXT_PATH/blocker-list.json"
+          python3 - "$APP_PATH/Info.plist" "$EXT_PATH/Info.plist" "$EXT_PATH/blocker-list.json" <<'PY'
+          import json, plistlib, sys
+          app = plistlib.load(open(sys.argv[1], "rb"))
+          ext = plistlib.load(open(sys.argv[2], "rb"))
+          rules = json.load(open(sys.argv[3], "r", encoding="utf-8"))
+          assert app["PrivacyGuardContentBlockerBundleIdentifier"] == ext["CFBundleIdentifier"]
+          assert ext["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.Safari.content-blocker"
+          assert "ActionRequestHandler" in ext["NSExtension"]["NSExtensionPrincipalClass"]
+          assert isinstance(rules, list) and len(rules) > 0
+          print("Embedded Safari extension, bundle identifier and rule JSON verified.")
+          PY
