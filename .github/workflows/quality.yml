@@ -1,0 +1,26 @@
+name: Privacy Guard Pro quality gates
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check guard-core.js
+          node --check guard.js
+          node --check sw.js
+      - name: Run regression and configuration tests
+        run: node --test tests/*.test.js
