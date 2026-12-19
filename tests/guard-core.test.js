@@ -82,8 +82,11 @@ test('XcodeGen project defines app, embedded Safari extension and matching bundl
  assert.ok(spec.includes('type: application'));
  assert.ok(spec.includes('type: app-extension'));
  assert.ok(spec.includes('embed: true'));
- assert.ok(spec.includes('PrivacyGuardContentBlockerBundleIdentifier: com.example.PrivacyGuardPro.SafariContentBlocker'));
+ assert.ok(spec.includes('path: App/Info.plist'));
  assert.ok(spec.includes('PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro.SafariContentBlocker'));
  const app=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardProApp.swift'),'utf8');
+ const appInfo=fs.readFileSync(path.join(__dirname,'../ios/App/Info.plist'),'utf8');
+ assert.ok(appInfo.includes('PrivacyGuardContentBlockerBundleIdentifier'));
+ assert.ok(appInfo.includes('com.example.PrivacyGuardPro.SafariContentBlocker'));
  assert.ok(app.includes('state.isEnabled'));
 });
