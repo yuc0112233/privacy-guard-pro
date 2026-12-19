@@ -14,13 +14,13 @@ function state(){
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true;}catch(e){return false;}}
 function addUI(){
  const section=document.createElement('section');section.className='card';section.id='advancedGuard';
- section.innerHTML='<h2>進階網址防護中心</h2><p class="note">本機分析網址結構與你自行設定的封鎖清單。此 PWA 不會攔截 Safari 或其他 App 的實際連線。</p><label for="guardUrl">完整網址</label><input id="guardUrl" placeholder="https://example.com/login"><div class="actions"><button id="analyzeUrl">分析風險</button><button class="secondary" id="exportHistory">匯出紀錄</button></div><div class="result" id="guardResult" style="margin-top:10px">尚未分析網址。</div><h3 style="font-size:15px;margin:18px 0 6px">個人封鎖清單</h3><p class="note">只作為本工具內的提醒，不會替瀏覽器封鎖網站。</p><input id="blockDomain" placeholder="輸入網域，例如 suspicious.example"><button class="secondary" id="addBlock">加入封鎖提醒</button><div id="blockList" class="result" style="margin-top:10px">尚無自訂網域。</div><h3 style="font-size:15px;margin:18px 0 6px">最近分析紀錄</h3><div id="guardHistory" class="result">尚無紀錄。</div>';
+ section.innerHTML='<h2>進階網址防護中心</h2><p class="note">本機分析網址結構與你自行設定的封鎖清單。此 PWA 不會攔截 Safari 或其他 App 的實際連線。</p><label for="guardUrl">完整網址</label><input id="guardUrl" placeholder="https://example.com/login"><div class="actions"><button id="analyzeUrl">分析風險</button><button class="secondary" id="exportHistory">匯出紀錄</button></div><div class="result" id="guardResult" class="result guard-result">尚未分析網址。</div><h3 class="guard-subtitle">個人封鎖清單</h3><p class="note">只作為本工具內的提醒，不會替瀏覽器封鎖網站。</p><input id="blockDomain" placeholder="輸入網域，例如 suspicious.example"><button class="secondary" id="addBlock">加入封鎖提醒</button><div id="blockList" class="result" style="margin-top:10px">尚無自訂網域。</div><h3 style="font-size:15px;margin:18px 0 6px">最近分析紀錄</h3><div id="guardHistory" class="result">尚無紀錄。</div>';
  const footer=document.querySelector('footer');if(footer&&footer.parentNode)footer.parentNode.insertBefore(section,footer);else document.querySelector('main').appendChild(section);
 }
 function render(){
  const s=state();$('blockList').textContent=s.block.length?s.block.join('、'):'尚無自訂網域。';
  $('guardHistory').textContent=s.history.length?s.history.slice(0,8).map(x=>x.time+'｜'+x.host+'｜'+x.level).join('\n'):'尚無紀錄。';
- $('guardHistory').style.whiteSpace='pre-wrap';
+ $('guardHistory').classList.add('guard-history');
 }
 function init(){
  if(!Core){const e=document.createElement('div');e.className='result';e.textContent='風險分析模組未能載入，請重新整理。';const f=document.querySelector('footer');f.parentNode.insertBefore(e,f);return;}
