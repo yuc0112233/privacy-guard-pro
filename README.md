@@ -15,7 +15,7 @@
 
 ## 原生 iOS 完整版路線
 1. Safari Content Blocker：以原生 iOS App 與 Content Blocker Extension 提供 Safari 內容阻擋規則。
-2. DNS 防護：評估 Network Extension 的 DNS Proxy 或 Packet Tunnel 架構、適用 entitlement、使用者授權及審核要求。
+2. DNS 防護：以 Network Extension DNS Settings（DoH/DoT）為優先，DNS Proxy 作為後續進階方案；需確認 entitlement、使用者授權及審核要求。
 3. 威脅情報：建立可信賴的惡意網域來源、更新機制、誤判回報與隱私政策。
 4. 防護事件：本機紀錄、白名單、黑名單、規則版本與可撤銷設定。
 5. 測試與發布：真機測試、隱私/安全審查、TestFlight 與 App Store 發布。
