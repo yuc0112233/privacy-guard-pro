@@ -31,7 +31,7 @@ targets:
       path: SafariContentBlocker/Info.plist
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro.SafariContentBlocker
+        PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         GENERATE_INFOPLIST_FILE: NO
