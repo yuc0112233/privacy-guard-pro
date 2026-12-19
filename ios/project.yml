@@ -19,6 +19,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro
+        CODE_SIGN_ENTITLEMENTS: App/PrivacyGuardPro.entitlements
     dependencies:
       - target: PrivacyGuardProSafariContentBlocker
         embed: true
