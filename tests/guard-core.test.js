@@ -282,7 +282,7 @@ test('PWA exposes a one-tap mobile scan with honest scope and six live checks',(
  assert.ok(html.includes('手機安全快速掃描'));
  assert.ok(html.includes('不會掃描其他 App、iPhone 系統檔案'));
  assert.ok(app.includes('async function runQuickScan()'));
- for(const label of ['安全連線','本機儲存空間','離線防護元件','165 官方涉詐清單','目前網站網址分析','網路連線狀態']) assert.ok(app.includes(label),label);
+ for(const label of ['安全連線','本機儲存空間','離線防護元件','165 官方涉詐清單','網址結構分析','網路連線狀態']) assert.ok(app.includes(label),label);
  assert.ok(css.includes('.scan-button'));
  assert.ok(sw.includes('privacy-guard-pro-v030'));
 });
