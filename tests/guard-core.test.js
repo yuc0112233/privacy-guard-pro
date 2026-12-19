@@ -563,6 +563,9 @@ test('CI repeats regression tests three times and compiles the embedded feed upd
  assert.ok(workflow.includes('Scan repository history for exposed secrets with Gitleaks'));
  assert.ok(workflow.includes('github.com/zricethezav/gitleaks/v8@v8.26.0'));
  assert.ok(workflow.includes('gitleaks" git --redact --exit-code 1 .'));
+ assert.ok(workflow.includes('Validate GitHub Actions workflows with actionlint'));
+ assert.ok(workflow.includes('github.com/rhysd/actionlint/cmd/actionlint@v1.7.7'));
+ assert.ok(workflow.includes('actionlint" -color .github/workflows/*.yml'));
  assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
  assert.ok(workflow.includes('xcrun simctl install'));
  assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
