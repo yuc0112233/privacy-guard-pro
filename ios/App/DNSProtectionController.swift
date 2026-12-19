@@ -5,7 +5,6 @@ import NetworkExtension
 /// The user must explicitly install it in the app and then enable it in iOS Settings.
 enum DNSProtectionController {
     private static let manager = NEDNSSettingsManager.shared()
-    private static let resolverName = "Cloudflare 1.1.1.1 for Families - Malware Protection"
     private static let resolverURLString = "https://security.cloudflare-dns.com/dns-query"
 
     enum ControllerError: LocalizedError {
