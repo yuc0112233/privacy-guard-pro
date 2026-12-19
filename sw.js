@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'privacy-guard-pro-v024';
+const CACHE = 'privacy-guard-pro-v025';
 const BASE_URL = new URL('./', self.registration.scope);
 const BASE_PATH = BASE_URL.pathname;
 const STATIC_FILES = [
@@ -9,6 +9,7 @@ const STATIC_FILES = [
   'manifest.webmanifest',
   'icon.svg',
   'guard-core.js',
+  'threat-intel.js',
   'guard.js',
   'app.js'
 ];
