@@ -8,3 +8,6 @@
 .guard-result{margin-top:10px}
 .guard-subtitle{font-size:15px;margin:18px 0 6px}
 .guard-history{white-space:pre-wrap}
+
+.runtime-error{color:#ff8585}
+.runtime-ok{color:#61d5c3}
