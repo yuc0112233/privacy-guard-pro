@@ -1,6 +1,6 @@
 name: PrivacyGuardPro
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.yuc0112233
   deploymentTarget:
     iOS: "16.0"
 settings:
@@ -16,8 +16,7 @@ targets:
       path: App/Info.plist
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro
-        CODE_SIGN_ENTITLEMENTS: App/PrivacyGuardPro.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro
     dependencies:
       - target: PrivacyGuardProSafariContentBlocker
         embed: true
