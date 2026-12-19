@@ -2,6 +2,7 @@
   'use strict';
   const MAX_FEED_CHARS=20*1024*1024;
   const MAX_ENTRIES=250000;
+  const MAX_FEED_AGE_MS=48*60*60*1000;
   let cached=null;
   let cachedAt=0;
   let pending=null;
@@ -36,9 +37,11 @@
       const body=await response.text();
       if(body.length>MAX_FEED_CHARS) throw new Error('資料庫檔案超過大小限制');
       const data=JSON.parse(body);
-      if(!data||data.schemaVersion!==1||data.source!=='PhishTank'||!Array.isArray(data.urls)||data.urls.length>MAX_ENTRIES||data.entryCount!==data.urls.length||!Number.isFinite(Date.parse(data.generatedAt||''))){
+      const generatedAt=Date.parse(data&&data.generatedAt||'');
+      if(!data||data.schemaVersion!==1||data.source!=='PhishTank'||!Array.isArray(data.urls)||data.urls.length>MAX_ENTRIES||data.entryCount!==data.urls.length||!Number.isFinite(generatedAt)){
         throw new Error('資料庫格式或更新時間無效');
       }
+      if(generatedAt>Date.now()+300000||Date.now()-generatedAt>MAX_FEED_AGE_MS) throw new Error('釣魚資料庫超過 48 小時未更新，暫停提供資料庫判定');
       const entries=new Map();
       for(const row of data.urls){
         if(!row||typeof row.url!=='string'||!(typeof row.phish_id==='string'||typeof row.phish_id==='number')) continue;
