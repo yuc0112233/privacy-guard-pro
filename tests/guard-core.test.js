@@ -60,11 +60,11 @@ test('tracker rules target exact tracker hosts and only third-party non-document
 test('PWA loads core before guard and caches every local script for offline use',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
- assert.ok(html.indexOf('guard-core.js')<html.indexOf('guard.js'));
+ assert.ok(html.indexOf('guard-core.js')<html.indexOf('threat-intel.js'));\n assert.ok(html.indexOf('threat-intel.js')<html.indexOf('guard.js'));
  assert.ok(sw.includes("'guard-core.js'"));assert.ok(sw.includes("'guard.js'"));
 });
 test('all JavaScript files parse and application logic is externalized',()=>{
- for(const file of ['../guard-core.js','../guard.js','../sw.js','../app.js']) new vm.Script(fs.readFileSync(path.join(__dirname,file),'utf8'),{filename:file});
+ for(const file of ['../guard-core.js','../threat-intel.js','../guard.js','../sw.js','../app.js']) new vm.Script(fs.readFileSync(path.join(__dirname,file),'utf8'),{filename:file});
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.ok(html.includes('<script src="./app.js" defer></script>'));
@@ -213,4 +213,70 @@ test('security policy and dependency automation are present',()=>{
  assert.ok(codeql.includes('security-events: write'));
  assert.ok(codeql.includes('github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3'));
  assert.ok(codeql.includes('github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3'));
+});
+
+
+test('threat intelligence checks exact URLs locally without sending the queried URL to a provider',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
+ const feed={schemaVersion:1,source:'PhishTank',generatedAt:new Date().toISOString(),entryCount:1,urls:[{url:'https://bad.example/login',phish_id:'98765'}]};
+ const calls=[];
+ const context={
+  window:{},
+  document:{baseURI:'https://example.test/privacy-guard-pro/'},
+  URL,
+  Map,
+  Date,
+  Number,
+  fetch:async(url,options)=>{
+   calls.push({url,options});
+   return {ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)};
+  }
+ };
+ vm.runInNewContext(source,context);
+ const api=context.window.PrivacyGuardThreats;
+ const hit=await api.lookup('https://bad.example/login#fragment');
+ assert.equal(hit.status,'match');
+ assert.equal(hit.phishId,'98765');
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].url,'https://example.test/privacy-guard-pro/threat-feed.json');
+ assert.equal(calls[0].options.cache,'no-store');
+ assert.equal(calls[0].options.credentials,'same-origin');
+ assert.equal(calls[0].options.referrerPolicy,'no-referrer');
+ assert.equal(calls[0].options.redirect,'error');
+ assert.equal(calls[0].url.includes('bad.example'),false);
+ const miss=await api.lookup('https://good.example/');
+ assert.equal(miss.status,'no_match');
+ assert.equal(calls.length,1,'feed should be reused from memory for repeated checks');
+});
+
+test('threat intelligence rejects malformed or oversized feed data without declaring the URL safe',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
+ const context={
+  window:{},
+  document:{baseURI:'https://example.test/'},
+  URL,
+  Map,
+  Date,
+  Number,
+  fetch:async()=>({ok:true,headers:{get:()=>String(21*1024*1024)},text:async()=>'{}'})
+ };
+ vm.runInNewContext(source,context);
+ const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
+ assert.equal(result.status,'unavailable');
+ assert.ok(result.reason.includes('大小限制'));
+});
+
+test('phishing feed automation keeps its key in Actions secrets and validates bounded verified records',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ assert.ok(workflow.includes('PHISHTANK_API_KEY: ${{ secrets.PHISHTANK_API_KEY }}'));
+ assert.ok(workflow.includes('permissions:\\n  contents: write'));
+ assert.ok(workflow.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
+ assert.ok(workflow.includes('item.get("verified") != "yes"'));
+ assert.ok(workflow.includes('item.get("online") != "yes"'));
+ assert.ok(workflow.includes('64 * 1024 * 1024'));
+ assert.ok(workflow.includes('128 * 1024 * 1024'));
+ assert.ok(!sw.includes("'threat-feed.json'"),'live threat feed must not be cached indefinitely by the service worker');
+ assert.ok(html.includes('threat-intel.js'));
 });
