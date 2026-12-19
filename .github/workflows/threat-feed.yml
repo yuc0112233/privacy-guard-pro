@@ -167,6 +167,16 @@ jobs:
             echo "165 feed unchanged; no commit required."
           else
             git commit -m "chore: update Taiwan Police 165 scam-domain feed"
-            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin HEAD:main
+            AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+            for attempt in 1 2 3; do
+              git -c http.extraheader="$AUTH_HEADER" pull --rebase -X theirs origin main
+              if git -c http.extraheader="$AUTH_HEADER" push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push raced with another main-branch update; retrying ($attempt/3)."
+              sleep $((attempt * 2))
+            done
+            echo "Unable to publish the validated 165 feed after three attempts."
+            exit 1
           fi
 
