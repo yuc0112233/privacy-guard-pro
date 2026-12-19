@@ -220,7 +220,7 @@ test('security policy and dependency automation are present',()=>{
 
 test('165 threat intelligence matches official listed domains locally and never sends the queried URL externally',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
- const feed={schemaVersion:1,source:'Taiwan Police 165',generatedAt:new Date().toISOString(),sourceUpdatedAt:'2026-12-17',entryCount:2,domains:['bad.example','xn--e1afmkfd.xn--p1ai']};
+ const feed={schemaVersion:1,source:'Taiwan Police 165',datasetId:'176455',generatedAt:new Date().toISOString(),sourceUpdatedAt:'2026-12-17',entryCount:2,domains:['bad.example','xn--e1afmkfd.xn--p1ai']};
  const calls=[];
  const context={window:{},document:{baseURI:'https://example.test/privacy-guard-pro/'},URL,Map,Set,Date,Number,fetch:async(url,options)=>{calls.push({url,options});return {ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)};}};
  vm.runInNewContext(source,context);
@@ -236,7 +236,7 @@ test('165 threat intelligence matches official listed domains locally and never 
 
 test('165 threat intelligence rejects malformed, empty and oversized feed data without declaring URLs safe',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
- for(const payload of [{schemaVersion:1,source:'Taiwan Police 165',generatedAt:new Date().toISOString(),entryCount:0,domains:[]},'oversized']){
+ for(const payload of [{schemaVersion:1,source:'Taiwan Police 165',datasetId:'176455',generatedAt:new Date().toISOString(),entryCount:0,domains:[]},'oversized']){
   const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,fetch:async()=>({ok:true,headers:{get:()=>payload==='oversized'?String(21*1024*1024):String(JSON.stringify(payload).length)},text:async()=>payload==='oversized'?'{}':JSON.stringify(payload)})};
   vm.runInNewContext(source,context);
   const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
@@ -266,7 +266,7 @@ test('165 feed automation uses official dataset metadata, validates bounded CSV 
 
 test('threat intelligence refuses stale feeds instead of treating old data as clean',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
- const feed={schemaVersion:1,source:'Taiwan Police 165',generatedAt:new Date(Date.now()-96*60*60*1000).toISOString(),entryCount:1,domains:['bad.example']};
+ const feed={schemaVersion:1,source:'Taiwan Police 165',datasetId:'176455',generatedAt:new Date(Date.now()-96*60*60*1000).toISOString(),entryCount:1,domains:['bad.example']};
  const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,fetch:async()=>({ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)})};
  vm.runInNewContext(source,context);
  const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
