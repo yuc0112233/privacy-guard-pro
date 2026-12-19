@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'privacy-guard-pro-v025';
+const CACHE = 'privacy-guard-pro-v026';
 const BASE_URL = new URL('./', self.registration.scope);
 const BASE_PATH = BASE_URL.pathname;
 const STATIC_FILES = [
