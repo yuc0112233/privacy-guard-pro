@@ -76,3 +76,14 @@ test('guard storage applies bounded list and history limits',()=>{
  assert.ok(guard.includes('.slice(0,30)'));
  assert.ok(guard.includes('最多 200 筆'));
 });
+
+test('XcodeGen project defines app, embedded Safari extension and matching bundle IDs',()=>{
+ const spec=fs.readFileSync(path.join(__dirname,'../ios/project.yml'),'utf8');
+ assert.ok(spec.includes('type: application'));
+ assert.ok(spec.includes('type: app-extension'));
+ assert.ok(spec.includes('embed: true'));
+ assert.ok(spec.includes('PrivacyGuardContentBlockerBundleIdentifier: com.example.PrivacyGuardPro.SafariContentBlocker'));
+ assert.ok(spec.includes('PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro.SafariContentBlocker'));
+ const app=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardProApp.swift'),'utf8');
+ assert.ok(app.includes('state.isEnabled'));
+});
