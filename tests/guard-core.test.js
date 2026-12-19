@@ -70,6 +70,8 @@ test('all JavaScript files parse and application logic is externalized',()=>{
  assert.ok(advanced.includes('guard-subtitle'));
  assert.ok(advanced.includes('guard-history'));
  assert.ok(html.includes('已檢查項目'));
+ const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+ assert.ok(!app.includes("+'\\\\n'+"),'URL analysis must use a real newline escape, not a literal backslash-n');
 });
 
 test('native Safari extension scaffold has matching principal class and rule resource',()=>{
