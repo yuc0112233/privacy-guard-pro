@@ -193,6 +193,7 @@ test('CI workflow follows least privilege and immutable action references',()=>{
  assert.equal(setupNode.length,1);
  assert.ok(/@[a-f0-9]{40}/.test(setupNode[0]));
  assert.equal((workflow.match(/persist-credentials: false/g)||[]).length,2);
+ assert.ok(workflow.includes('fetch-depth: 0'));
  assert.ok(!workflow.includes('pull_request_target'));
 });
 
