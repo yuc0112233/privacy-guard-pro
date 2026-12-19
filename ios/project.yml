@@ -39,3 +39,14 @@ targets:
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         GENERATE_INFOPLIST_FILE: YES
+
+
+  PrivacyGuardProOptionalDNS:
+    type: framework
+    platform: iOS
+    sources:
+      - path: OptionalDNS/DNSProtectionController.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.OptionalDNS
+        SKIP_INSTALL: YES
