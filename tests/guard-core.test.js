@@ -50,12 +50,14 @@ test('PWA loads core before guard and caches every local script for offline use'
  assert.ok(html.indexOf('guard-core.js')<html.indexOf('guard.js'));
  assert.ok(sw.includes('./guard-core.js'));assert.ok(sw.includes('./guard.js'));
 });
-test('all JavaScript files and inline page script parse',()=>{
- for(const file of ['../guard-core.js','../guard.js','../sw.js']) new vm.Script(fs.readFileSync(path.join(__dirname,file),'utf8'),{filename:file});
+test('all JavaScript files parse and application logic is externalized',()=>{
+ for(const file of ['../guard-core.js','../guard.js','../sw.js','../app.js']) new vm.Script(fs.readFileSync(path.join(__dirname,file),'utf8'),{filename:file});
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
- const scripts=html.split('<script').slice(1).map(part=>part.split('>').slice(1).join('>').split('</script>')[0]).filter(s=>s.trim());
- assert.ok(scripts.length>=1,'inline page script should be found');
- for(let i=0;i<scripts.length;i++) new vm.Script(scripts[i],{filename:'index-inline-'+i+'.js'});
+ assert.ok(html.includes('<script src="./app.js" defer></script>'));
+ assert.ok(!html.includes('<script>'),'inline JavaScript should not bypass the script CSP');
+ assert.ok(html.includes("script-src 'self'"));
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+ assert.ok(sw.includes('./app.js'));
 });
 
 test('native Safari extension scaffold has matching principal class and rule resource',()=>{
