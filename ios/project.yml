@@ -27,8 +27,8 @@ targets:
     platform: iOS
     sources:
       - path: SafariContentBlocker/ActionRequestHandler.swift
-    resources:
       - path: SafariContentBlocker/blocker-list.json
+        buildPhase: resources
     info:
       path: SafariContentBlocker/Info.plist
     settings:
