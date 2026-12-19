@@ -103,9 +103,9 @@ test('XcodeGen project defines app, embedded Safari extension and matching bundl
 });
 
 test('optional DNS source is isolated from the free native app target',()=>{
- const dns=fs.readFileSync(path.join(__dirname,'../ios/App/DNSProtectionController.swift'),'utf8');
+ const dns=fs.readFileSync(path.join(__dirname,'../ios/OptionalDNS/DNSProtectionController.swift'),'utf8');
  const app=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardProApp.swift'),'utf8');
- const ent=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardPro.entitlements'),'utf8');
+ const ent=fs.readFileSync(path.join(__dirname,'../ios/OptionalDNS/PrivacyGuardPro.entitlements.example'),'utf8');
  const project=fs.readFileSync(path.join(__dirname,'../ios/project.yml'),'utf8');
  assert.ok(dns.includes('https://security.cloudflare-dns.com/dns-query'));
  assert.ok(dns.includes('"1.1.1.2", "1.0.0.2"'));
