@@ -1,4 +1,4 @@
-const CACHE='privacy-guard-pro-v022';
+const CACHE='privacy-guard-pro-v023';
 const FILES=['./','./index.html','./style.css','./manifest.webmanifest','./icon.svg','./guard-core.js','./guard.js','./app.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('privacy-guard-pro-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
