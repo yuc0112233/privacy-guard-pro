@@ -562,6 +562,7 @@ test('CI repeats regression tests three times and compiles the embedded feed upd
  assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
  assert.ok(workflow.includes('xcrun simctl install'));
  assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
+ assert.ok(workflow.includes('-target PrivacyGuardProOptionalDNS'));
 });
 
 
