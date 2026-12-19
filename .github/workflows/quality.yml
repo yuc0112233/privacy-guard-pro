@@ -22,6 +22,7 @@ jobs:
           node --check guard-core.js
           node --check guard.js
           node --check sw.js
+          node --check app.js
       - name: Validate extension property lists
         run: python3 -c "import plistlib; [plistlib.load(open(p, 'rb')) for p in ['ios/App/Info.plist', 'ios/SafariContentBlocker/Info.plist.example', 'ios/SafariContentBlocker/Info.plist']]"
       - name: Run regression and configuration tests
