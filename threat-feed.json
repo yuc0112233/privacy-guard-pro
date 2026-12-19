@@ -1,9 +1,12 @@
 {
   "schemaVersion": 1,
-  "source": "PhishTank",
-  "sourceUrl": "https://phishtank.org/",
+  "source": "Taiwan Police 165",
+  "datasetId": "176455",
+  "datasetTitle": "165反詐騙諮詢專線_遭停止解析涉詐網站",
+  "sourceUrl": "https://data.gov.tw/dataset/176455",
+  "license": "政府資料開放授權條款-第1版",
   "generatedAt": null,
-  "etag": null,
+  "sourceUpdatedAt": null,
   "entryCount": 0,
-  "urls": []
+  "domains": []
 }
