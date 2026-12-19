@@ -272,7 +272,11 @@ test('phishing feed automation keeps its key in Actions secrets and validates bo
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  assert.ok(workflow.includes('PHISHTANK_API_KEY: ${{ secrets.PHISHTANK_API_KEY }}'));
- assert.ok(workflow.includes('permissions:\n  contents: write'));
+ assert.ok(workflow.includes('    permissions:\n      contents: write'));
+ assert.ok(workflow.includes('pages: write'));
+ assert.ok(workflow.includes('id-token: write'));
+ assert.ok(workflow.includes('actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9'));
+ assert.ok(workflow.includes('actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346'));
  assert.ok(workflow.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
  assert.ok(workflow.includes('item.get("verified") != "yes"'));
  assert.ok(workflow.includes('item.get("online") != "yes"'));
