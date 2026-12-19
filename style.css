@@ -38,3 +38,9 @@
 .scan-result.bad .scan-tag{color:#ff9da5}.scan-result.warn .scan-tag{color:#ffd28b}
 .scan-disclaimer{font-size:11px;color:#91a5bc;line-height:1.55;margin:13px 1px 0}
 @media(max-width:380px){.scan-panel{padding:16px}.scan-heading h2{font-size:20px}.scan-result{gap:7px;padding:9px}.scan-tag{font-size:9px}}
+
+.scan-url-label{display:block;margin:14px 0 6px;color:#d9e8f3;font-size:13px;font-weight:700}
+.scan-url-input{width:100%;min-height:48px;border:1px solid #426078;border-radius:12px;background:#0b1726;color:#f4f7fb;padding:12px;font:inherit;font-size:14px;box-sizing:border-box}
+.scan-url-input::placeholder{color:#8299ad}
+.scan-url-input:focus{outline:2px solid #61d5c3;outline-offset:2px}
+.scan-url-hint{font-size:11px;color:#91a5bc;line-height:1.5;margin:6px 1px 0}
