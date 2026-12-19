@@ -39,7 +39,7 @@ jobs:
           import textwrap
 
           workflow = pathlib.Path(".github/workflows/threat-feed.yml").read_text(encoding="utf-8")
-          match = re.search(r"python3 - <<'PY'\\n(.*?)\\n          PY", workflow, re.S)
+          match = re.search(r"python3 - <<'PY'\n(.*?)\n          PY", workflow, re.S)
           if not match:
               raise SystemExit("Cannot locate embedded 165 feed updater script")
           source = textwrap.dedent(match.group(1))
