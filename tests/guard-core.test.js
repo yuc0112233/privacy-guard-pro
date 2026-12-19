@@ -56,6 +56,12 @@ test('all JavaScript files parse and application logic is externalized',()=>{
  assert.ok(html.includes('<script src="./app.js" defer></script>'));
  assert.ok(!html.includes('<script>'),'inline JavaScript should not bypass the script CSP');
  assert.ok(html.includes("script-src 'self'"));
+ assert.ok(html.includes('href="./style.css"'));
+ assert.ok(!html.includes('style="'));
+ assert.ok(!html.includes('<style>'));
+ const css=fs.readFileSync(path.join(__dirname,'../style.css'),'utf8');
+ assert.ok(css.includes('.hero-title'));
+ assert.ok(sw.includes('./style.css'));
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.ok(sw.includes('./app.js'));
 });
