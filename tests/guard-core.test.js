@@ -222,6 +222,10 @@ test('security policy and dependency automation are present',()=>{
  assert.ok(codeql.includes('security-events: write'));
  assert.ok(codeql.includes('github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3'));
  assert.ok(codeql.includes('github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3'));
+ assert.ok(codeql.includes('languages: javascript-typescript, python, actions'));
+ assert.ok(codeql.includes('languages: swift'));
+ assert.ok(codeql.includes('build-mode: manual'));
+ assert.ok(codeql.includes('PrivacyGuardProOptionalDNS'));
 });
 
 
@@ -254,17 +258,18 @@ test('165 threat intelligence rejects malformed, empty and oversized feed data w
 
 test('165 feed automation uses official dataset metadata, validates bounded CSV records and requires no API key',()=>{
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ const updater=fs.readFileSync(path.join(__dirname,'../scripts/update_165_feed.py'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
- assert.ok(workflow.includes('DATASET_ID = "176455"'));
- assert.ok(workflow.includes('https://data.gov.tw/api/v2/rest/dataset/'));
- assert.ok(workflow.includes('resourceDownloadUrl'));
- assert.ok(workflow.includes('網域'));
- assert.ok(workflow.includes('32 * 1024 * 1024'));
- assert.ok(workflow.includes('500000'));
- assert.ok(workflow.includes('Government Open Data License v1.0')===false || workflow.includes('176455'));
- assert.ok(!workflow.includes('PHISHTANK_API_KEY'));
- assert.ok(!workflow.includes('phishtank'));
+ assert.ok(updater.includes('DATASET_ID = "176455"'));
+ assert.ok(updater.includes('https://data.gov.tw/api/v2/rest/dataset/'));
+ assert.ok(updater.includes('resourceDownloadUrl'));
+ assert.ok(updater.includes('網域'));
+ assert.ok(updater.includes('32 * 1024 * 1024'));
+ assert.ok(updater.includes('500000'));
+ assert.ok(updater.includes('Government Open Data License v1.0'));
+ assert.ok(!updater.toLowerCase().includes('phishtank'));
+ assert.ok(workflow.includes('python3 scripts/update_165_feed.py'));
  assert.ok(!workflow.includes('deploy-pages:'),'the feed workflow must not duplicate the repository Pages deployment');
  assert.ok(!workflow.includes('pages: write'));
  assert.ok(!workflow.includes('actions/deploy-pages@'));
@@ -492,12 +497,12 @@ test('homepage privacy check output uses text nodes and never interpolates data 
 });
 
 test('165 workflow validates source and every redirect before making an outbound request',()=>{
- const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
- assert.ok(workflow.includes('def is_government_https(url):'));
- assert.ok(workflow.includes('class GovernmentRedirectHandler'));
- assert.ok(workflow.includes('if not is_government_https(newurl):'));
- assert.ok(workflow.includes('if not is_government_https(url):'));
- assert.ok(workflow.includes('government_opener.open(req, timeout=45)'));
+ const updater=fs.readFileSync(path.join(__dirname,'../scripts/update_165_feed.py'),'utf8');
+ assert.ok(updater.includes('def is_government_https(url):'));
+ assert.ok(updater.includes('class GovernmentRedirectHandler'));
+ assert.ok(updater.includes('if not is_government_https(newurl):'));
+ assert.ok(updater.includes('if not is_government_https(url):'));
+ assert.ok(updater.includes('safe_opener.open(request, timeout=45)'));
 });
 
 
@@ -547,8 +552,9 @@ test('CI repeats regression tests three times and compiles the embedded feed upd
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/quality.yml'),'utf8');
  assert.ok(workflow.includes('Run regression and configuration tests three times'));
  assert.ok(workflow.includes('for pass in 1 2 3'));
- assert.ok(workflow.includes('Compile embedded 165 feed updater without network access'));
- assert.ok(workflow.includes('compile(source, ".github/workflows/threat-feed.yml::embedded-python", "exec")'));
+ assert.ok(workflow.includes('Compile 165 feed updater and run Python security tests'));
+ assert.ok(workflow.includes('python3 -m py_compile scripts/update_165_feed.py'));
+ assert.ok(workflow.includes("python3 -m unittest discover -s tests -p 'test_*.py'"));
  assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
  assert.ok(workflow.includes('xcrun simctl install'));
  assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
