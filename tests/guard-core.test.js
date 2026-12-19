@@ -582,8 +582,9 @@ test('CI repeats regression tests three times and runs the security toolchain',(
  assert.ok(workflow.includes('github.com/rhysd/actionlint/cmd/actionlint@v1.7.7'));
  assert.ok(workflow.includes('actionlint" -color .github/workflows/*.yml'));
  assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
- assert.ok(workflow.includes('xcrun simctl install'));
- assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
+ assert.ok(workflow.includes('"simctl", "install"'));
+ assert.ok(workflow.includes('"simctl", "launch"'));
+ assert.ok(workflow.includes('com.yuc0112233.privacyguardpro'));
  assert.ok(workflow.includes('-scheme PrivacyGuardProOptionalDNS'));
 });
 
@@ -591,7 +592,7 @@ test('CI repeats regression tests three times and runs the security toolchain',(
 test('165 feed workflow cannot retrigger itself from its own feed commit',()=>{
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
  const updater=fs.readFileSync(path.join(__dirname,'../scripts/update_165_feed.py'),'utf8');
- assert.ok(workflow.includes("paths:\\n      - '.github/workflows/threat-feed.yml'"));
+ assert.match(workflow,/paths:\\s+- ['"]\\.github\\/workflows\\/threat-feed\\.yml['"]/);
  assert.ok(updater.includes('previous.get("sourceUpdatedAt") == source_modified'));
  assert.ok(updater.includes('previous.get("domains") == output["domains"]'));
  assert.ok(updater.includes('output["generatedAt"] = previous.get("generatedAt", now)'));
