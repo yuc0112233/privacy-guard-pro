@@ -5,11 +5,10 @@ import SafariServices
 /// to the exact bundle identifier of the Content Blocker Extension target.
 enum ContentBlockerController {
     private static var extensionIdentifier: String? {
-        guard let value = Bundle.main.object(forInfoDictionaryKey: "PrivacyGuardContentBlockerBundleIdentifier") as? String else {
+        guard let appIdentifier = Bundle.main.bundleIdentifier else {
             return nil
         }
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
+        return appIdentifier + ".SafariContentBlocker"
     }
 
     enum ControllerError: LocalizedError {
