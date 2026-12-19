@@ -124,8 +124,10 @@ test('XcodeGen project defines app, embedded Safari extension and matching bundl
  assert.ok(spec.includes('NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler'));
  assert.ok(spec.includes('GENERATE_INFOPLIST_FILE: YES'));
  assert.ok(spec.includes('buildPhase: resources'));
- assert.ok(spec.includes('CFBundleVersion: "1"'));
- assert.ok(spec.includes('CFBundleShortVersionString: "0.3.1"'));
+ assert.ok(spec.includes('MARKETING_VERSION: "0.3.1"'));
+ assert.ok(spec.includes('CURRENT_PROJECT_VERSION: "1"'));
+ assert.ok(!spec.includes('CFBundleVersion: "1"'));
+ assert.ok(!spec.includes('CFBundleShortVersionString: "0.3.1"'));
  assert.ok(spec.includes('path: App/Info.plist'));
  assert.ok(spec.includes('PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker'));
  const app=fs.readFileSync(path.join(__dirname,'../ios/App/PrivacyGuardProApp.swift'),'utf8');
