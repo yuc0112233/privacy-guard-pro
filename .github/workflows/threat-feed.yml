@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: privacy-guard-165-feed
+  group: privacy-guard-165-feed-v2
   cancel-in-progress: false
 
 jobs:
@@ -170,31 +170,3 @@ jobs:
             git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin HEAD:main
           fi
 
-  deploy-pages:
-    needs: update-feed
-    if: ${{ always() && needs.update-feed.result == 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Check out latest source and 165 feed
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - name: Prepare minimal PWA site
-        run: |
-          mkdir -p site
-          cp index.html style.css manifest.webmanifest icon.svg guard-core.js threat-intel.js guard.js app.js sw.js threat-feed.json site/
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: site
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
