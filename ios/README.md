@@ -1,29 +1,31 @@
 # Privacy Guard Pro 原生 iOS 防護開發藍圖
 
-## 目前原生程式骨架
-- SafariContentBlocker/ActionRequestHandler.swift：Extension 請求規則時回傳 JSON 附件，缺少資源時明確回報錯誤。
-- SafariContentBlocker/Info.plist.example：Safari Content Blocker Extension 必要的 Extension Point 與 Principal Class 設定。
-- SafariContentBlocker/blocker-list.json：保守追蹤網域規則原型，需加入 Extension target 的 Copy Bundle Resources。
-- App/ContentBlockerController.swift：查詢 Safari Content Blocker 狀態及要求重新載入規則。
-- Extension Bundle ID 由主 App Bundle ID 加上 .SafariContentBlocker 推導，避免兩份設定值不一致。
-- DNS/README.md：DNS Settings 與 DNS Proxy 的技術選型及驗收條件。
+## 免費版原生程式骨架
+- App/PrivacyGuardProApp.swift：SwiftUI 主程式，提供 Safari Content Blocker 狀態查詢與規則重新載入。
+- App/ContentBlockerController.swift：透過 SFContentBlockerManager 查詢狀態及要求 Safari 重新載入規則。
+- SafariContentBlocker/ActionRequestHandler.swift：Extension 回傳 JSON 規則附件，缺少資源時明確回報錯誤。
+- SafariContentBlocker/Info.plist：Safari Content Blocker Extension 的 Extension Point 與 Principal Class。
+- SafariContentBlocker/blocker-list.json：保守追蹤網域規則原型，已加入 Extension target 的 Copy Bundle Resources。
+- Extension Bundle ID 必須等於主 App Bundle ID 加上 .SafariContentBlocker；目前 XcodeGen 設定已保持一致。
+- project.yml：XcodeGen 專案規格，定義 App 與 Extension targets、Bundle IDs 和嵌入關係。
 
-## Xcode 專案與 CI 驗證狀態
-1. 在 Xcode 建立 iOS App target。
-2. 新增 Content Blocker Extension target，使用 Safari Content Blocker Extension 模板。
-3. 將 ActionRequestHandler.swift 加入 Extension target，並確認 Principal Class 名稱一致。
-4. 將 blocker-list.json 加入 Extension target 的 Copy Bundle Resources，資源檔名需為 blocker-list.json。
-5. 使用 Info.plist.example 中的 NSExtension 設定，並確認 extension bundle identifier。
-6. 在主 App Info.plist 設定 PrivacyGuardContentBlockerBundleIdentifier，值必須與 Extension 的 PRODUCT_BUNDLE_IDENTIFIER 完全一致。
-7. 將 ContentBlockerController.swift 加入主 App target。
-8. 編譯後先查詢 Extension 狀態，再呼叫 reload；在 iPhone 設定/Safari 啟用內容阻擋器並測試。
-9. 測試網站相容性、誤封、停用、規則更新及錯誤復原。
+## 雲端建置與自動驗收
+GitHub Actions 使用標準 macOS runner、Xcode 與 XcodeGen，在沒有本機 Mac 的情況下編譯 iOS Simulator App 和 Extension，並以 CODE_SIGNING_ALLOWED=NO 避免簽署需求。建置後另行檢查 Extension 是否嵌入 App、Bundle ID 是否相符，以及 blocker-list.json 是否真的進入 Extension bundle。此流程使用公開 GitHub 儲存庫的標準 runner，不需要付費 runner。
+
+## 原生整合步驟
+1. 目前 project.yml 使用 com.yuc0112233.privacyguardpro 作為範例 Bundle ID；正式發佈前需確認並固定產品識別碼。
+2. 在 Mac/Xcode 或 GitHub-hosted macOS runner 執行 xcodegen generate --spec project.yml。
+3. 確認 App target 與 Safari Content Blocker Extension target 均存在。
+4. 確認 blocker-list.json 位於 Extension 的 Copy Bundle Resources。
+5. 確認 Extension Bundle ID 為主 App Bundle ID 加上 .SafariContentBlocker。
+6. 在 iPhone 上簽署安裝後，先查詢 Extension 狀態，再要求 Safari 重新載入規則。
+7. 到 iPhone 設定/Safari 啟用內容阻擋器，測試真實網站阻擋、誤封、停用及規則更新。
 
 ## 規則安全
 目前 blocker-list.json 只封鎖少數已知追蹤服務網域，不是完整惡意網站資料庫。阻擋規則可能破壞網站登入、付款或影片播放；正式版必須提供停用/例外機制，並持續檢查規則來源、誤判率和更新時間。
 
-## DNS 技術路線
-優先評估 DNS Settings（DoH/DoT）與可信的過濾解析服務；DNS Proxy 是另一條需要更高整合度的路線。兩者都必須確認 Network Extension entitlement、使用者授權與 Apple 審核條件。細節見 DNS/README.md。
+## DNS 後續方案
+DNS Settings 程式與 dns-settings entitlement 範例已移至 OptionalDNS，不會編入免費版 App。待確認 Apple entitlement 核准、簽署條件、第三方 DNS 服務政策與使用者同意流程後，再決定是否整合。不得把這個選配參考碼宣稱為目前已啟用的 DNS 防護。
 
-## 目前不能宣稱已完成的部分
-目前可完成原生程式骨架與靜態檢查，但沒有 Mac/Xcode，無法編譯 Apple 平台 SDK、簽署 App/Extension、安裝到 iPhone 或驗證 Safari 真實攔截。這些關卡保持未驗收狀態，不能以 JSON 通過測試代替真機驗收。
+## 尚未通過的真機關卡
+目前 GitHub-hosted Simulator build 可驗證 Swift 編譯、target 整合與資源打包；它不能代替真機簽署安裝、Safari 設定啟用、網站相容性、誤封、iOS 版本差異及網路切換測試。這些狀態在 iPhone 真機驗收前保持未完成。
