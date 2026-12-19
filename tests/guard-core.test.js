@@ -562,3 +562,16 @@ test('165 feed workflow cannot retrigger itself from its own feed commit',()=>{
  assert.ok(workflow.includes('previous.get("domains") == output["domains"]'));
  assert.ok(workflow.includes('output["generatedAt"] = previous.get("generatedAt", now)'));
 });
+
+
+test('deployed smoke workflow runs only after successful Pages deployment with no write permissions',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/deployed-smoke.yml'),'utf8');
+ assert.ok(workflow.includes('workflows: ["pages build and deployment"]'));
+ assert.ok(workflow.includes("github.event.workflow_run.conclusion == 'success'"));
+ assert.ok(workflow.includes('permissions: {}'));
+ assert.ok(workflow.includes('fetch("threat-feed.json")'));
+ assert.ok(workflow.includes('72 * 60 * 60'));
+ assert.ok(workflow.includes('privacy-guard-pro-v031'));
+ assert.ok(!workflow.includes('secrets.'));
+ assert.ok(!workflow.includes('uses:'));
+});
