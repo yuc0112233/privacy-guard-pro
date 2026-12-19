@@ -28,10 +28,13 @@ targets:
       - path: SafariContentBlocker/blocker-list.json
         buildPhase: resources
     info:
-      path: SafariContentBlocker/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
-        GENERATE_INFOPLIST_FILE: NO
+        GENERATE_INFOPLIST_FILE: YES
