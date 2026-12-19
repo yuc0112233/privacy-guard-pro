@@ -550,3 +550,12 @@ test('CI repeats regression tests three times and compiles the embedded feed upd
  assert.ok(workflow.includes('Compile embedded 165 feed updater without network access'));
  assert.ok(workflow.includes('compile(source, ".github/workflows/threat-feed.yml::embedded-python", "exec")'));
 });
+
+
+test('165 feed workflow cannot retrigger itself from its own feed commit',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/threat-feed.yml'),'utf8');
+ assert.ok(workflow.includes("paths:\n      - '.github/workflows/threat-feed.yml'"));
+ assert.ok(workflow.includes('previous.get("sourceUpdatedAt") == source_modified'));
+ assert.ok(workflow.includes('previous.get("domains") == output["domains"]'));
+ assert.ok(workflow.includes('output["generatedAt"] = previous.get("generatedAt", now)'));
+});
