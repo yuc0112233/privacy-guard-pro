@@ -6,9 +6,10 @@
 - 網址結構風險分析：HTTPS、IDN/Punycode、IP 網域、憑證欄位、可疑字詞、非預設連接埠等線索。
 - 個人自訂網域封鎖提醒清單（僅在本工具內比對，不會封鎖瀏覽器流量）。
 - 最近 30 筆本機分析紀錄及 JSON 匯出。
-- GitHub Actions 自動化語法檢查與回歸測試。
 - 清除本工具網域可由 JavaScript 存取的資料。
-- Service Worker 離線快取。\n- 嚴格內容安全政策：禁止 inline JavaScript/CSS，僅允許本站腳本與樣式。\n- 原生 Safari Content Blocker 與 DNS Settings 程式骨架，透過 GitHub-hosted macOS runner 進行 Simulator 編譯。
+- Service Worker 離線快取。
+- 嚴格內容安全政策：禁止 inline JavaScript/CSS，僅允許本站腳本與樣式。
+- GitHub Actions 自動化語法、回歸、plist 檢查及無簽署 iOS Simulator 編譯。
 
 ## 重要限制
 這是 PWA，不是原生 iOS 防毒或系統級防火牆。網址風險分數是本機啟發式線索，不是惡意網站信譽判定，不可據此保證安全。自訂封鎖清單只提供本工具內的警示，不會攔截 Safari 或其他 App 的連線。PWA 無法讀取其他 App 資料、其他網站 Cookie、Safari 系統設定或全裝置網路流量。IP 查詢按鈕會將使用者的連線 IP 傳送給所選第三方服務。
@@ -21,4 +22,4 @@
 5. 測試與發布：真機測試、隱私/安全審查、TestFlight 與 App Store 發布。
 
 ## 開發限制與費用
-目前先以 GitHub Pages 與 GitHub Actions 免費額度進行開發，不接入需付費 API 或付費後端。原生 iOS 開發通常需要 Mac/Xcode；在沒有 Mac 的情況下，先完成規格、規則格式、測試案例及可部署的 PWA。Apple Developer Program 付費會員是否必要，依後續簽署、TestFlight、App Store 發布與受限能力需求再確認；不在未確認前要求付費。
+目前先以 GitHub Pages 與 GitHub Actions 免費額度進行開發，不接入需付費 API 或付費後端。原生 iOS 程式碼已可透過 GitHub-hosted macOS runner 進行 Simulator 編譯，不需要本機 Mac；但真機簽署、Network Extension entitlement 核准、安裝及 Safari/DNS 實際運作仍未驗收。Apple Developer Program 付費會員是否必要，依後續簽署、TestFlight、App Store 發布與受限能力需求再確認；不在未確認前要求付費。
