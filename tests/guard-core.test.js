@@ -155,3 +155,23 @@ test('PWA declares a restrictive CSP and suppresses referrer disclosure',()=>{
  assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
  for(const directive of ["object-src 'none'","base-uri 'none'","form-action 'none'","frame-src 'none'","worker-src 'self'","upgrade-insecure-requests"]) assert.ok(html.includes(directive),directive);
 });
+
+test('URL parser reports the actual destination host when userinfo imitates a trusted brand',()=>{
+ const result=Core.analyzeUrl('https://paypal.com@evil.example/login');
+ assert.equal(result.valid,true);
+ assert.equal(result.host,'evil.example');
+ assert.ok(result.flags.some(flag=>flag.includes('帳號或密碼')));
+});
+test('URL parser canonicalizes host case and trailing dot without changing the destination',()=>{
+ const result=Core.analyzeUrl('HTTPS://Example.COM./');
+ assert.equal(result.valid,true);
+ assert.equal(result.host,'example.com');
+});
+test('CI workflow follows least privilege and immutable action references',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/quality.yml'),'utf8');
+ assert.ok(workflow.includes('permissions:\\n  contents: read'));
+ assert.equal((workflow.match(/uses: actions\\/checkout@[a-f0-9]{40}/g)||[]).length,2);
+ assert.equal((workflow.match(/uses: actions\\/setup-node@[a-f0-9]{40}/g)||[]).length,1);
+ assert.equal((workflow.match(/persist-credentials: false/g)||[]).length,2);
+ assert.ok(!workflow.includes('pull_request_target'));
+});
