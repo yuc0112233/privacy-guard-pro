@@ -5,6 +5,14 @@ const vm=require('node:vm');
 const path=require('node:path');
 const Core=require('../guard-core.js');
 
+function mockStreamBody(value){
+ const bytes=new TextEncoder().encode(value);let sent=false;
+ return {getReader(){return {
+  read:async()=>{if(sent)return {done:true};sent=true;return {done:false,value:bytes};},
+  cancel:async()=>{sent=true;}
+ };}};
+}
+
 test('accepts ordinary HTTPS URL without risk flags',()=>{
  const r=Core.analyzeUrl('https://example.com/');
  assert.equal(r.valid,true);assert.equal(r.host,'example.com');assert.equal(r.score,0);
@@ -222,7 +230,7 @@ test('165 threat intelligence matches official listed domains locally and never 
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
  const feed={schemaVersion:1,source:'Taiwan Police 165',datasetId:'176455',generatedAt:new Date().toISOString(),sourceUpdatedAt:'2026-12-17',entryCount:2,domains:['bad.example','xn--e1afmkfd.xn--p1ai']};
  const calls=[];
- const context={window:{},document:{baseURI:'https://example.test/privacy-guard-pro/'},URL,Map,Set,Date,Number,fetch:async(url,options)=>{calls.push({url,options});return {ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)};}};
+ const context={window:{},document:{baseURI:'https://example.test/privacy-guard-pro/'},URL,Map,Set,Date,Number,Uint8Array,TextDecoder,fetch:async(url,options)=>{calls.push({url,options});const body=JSON.stringify(feed);return {ok:true,headers:{get:()=>String(body.length)},body:mockStreamBody(body)};}};
  vm.runInNewContext(source,context);
  const api=context.window.PrivacyGuardThreats;
  const hit=await api.lookup('https://sub.bad.example/login');
@@ -237,7 +245,7 @@ test('165 threat intelligence matches official listed domains locally and never 
 test('165 threat intelligence rejects malformed, empty and oversized feed data without declaring URLs safe',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
  for(const payload of [{schemaVersion:1,source:'Taiwan Police 165',datasetId:'176455',generatedAt:new Date().toISOString(),entryCount:0,domains:[]},'oversized']){
-  const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,fetch:async()=>({ok:true,headers:{get:()=>payload==='oversized'?String(21*1024*1024):String(JSON.stringify(payload).length)},text:async()=>payload==='oversized'?'{}':JSON.stringify(payload)})};
+  const body=JSON.stringify(payload);const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,Uint8Array,TextDecoder,fetch:async()=>({ok:true,headers:{get:()=>payload==='oversized'?String(21*1024*1024):String(body.length)},body:mockStreamBody(body)})};
   vm.runInNewContext(source,context);
   const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
   assert.equal(result.status,'unavailable');
@@ -267,7 +275,7 @@ test('165 feed automation uses official dataset metadata, validates bounded CSV 
 test('threat intelligence refuses stale feeds instead of treating old data as clean',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../threat-intel.js'),'utf8');
  const feed={schemaVersion:1,source:'Taiwan Police 165',datasetId:'176455',generatedAt:new Date(Date.now()-96*60*60*1000).toISOString(),entryCount:1,domains:['bad.example']};
- const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,fetch:async()=>({ok:true,headers:{get:()=>String(JSON.stringify(feed).length)},text:async()=>JSON.stringify(feed)})};
+ const body=JSON.stringify(feed);const context={window:{},document:{baseURI:'https://example.test/'},URL,Map,Set,Date,Number,Uint8Array,TextDecoder,fetch:async()=>({ok:true,headers:{get:()=>String(body.length)},body:mockStreamBody(body)})};
  vm.runInNewContext(source,context);
  const result=await context.window.PrivacyGuardThreats.lookup('https://example.com/');
  assert.equal(result.status,'unavailable');assert.ok(result.reason.includes('72 小時'));
@@ -315,7 +323,7 @@ function validThreatFeed(overrides={}){
 }
 function threatResponse(payload,status=200){
  const body=typeof payload==='string'?payload:JSON.stringify(payload);
- return {ok:status>=200&&status<300,status,headers:{get:(name)=>name==='Content-Length'?String(body.length):null},text:async()=>body};
+ return {ok:status>=200&&status<300,status,headers:{get:(name)=>name==='Content-Length'?String(body.length):null},body:mockStreamBody(body)};
 }
 
 test('165 lookup rejects invalid and unsupported URLs before any network request',async()=>{
