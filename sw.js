@@ -22,9 +22,15 @@ function isCacheable(response) {
     .toLowerCase()
     .split(',')
     .map(value => value.trim().split('=')[0]);
-  if (directives.some(value => ['no-store', 'no-cache', 'private'].includes(value))) return false;
+  if (directives.some(value => ['no-store', 'no-cache', 'private', 'must-revalidate', 'proxy-revalidate'].includes(value))) return false;
+  if (directives.some(value => /^max-age\\s*=\\s*0(?:\\s|$)/.test(value))) return false;
   const vary = (response.headers.get('Vary') || '').split(',').map(value => value.trim());
   if (vary.includes('*')) return false;
+  try {
+    if (new URL(response.url).origin !== BASE_URL.origin) return false;
+  } catch (_) {
+    return false;
+  }
   return true;
 }
 
@@ -40,9 +46,11 @@ async function storeIfCacheable(url, response) {
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(STATIC_URLS))
-      .then(() => self.skipWaiting())
+    Promise.all(STATIC_URLS.map(async url => {
+      const response = await fetch(url, { cache: 'reload' });
+      if (!response || !response.ok) throw new Error('Unable to precache required app asset: ' + url);
+      await storeIfCacheable(url, response);
+    })).then(() => self.skipWaiting())
   );
 });
 
