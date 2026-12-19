@@ -112,8 +112,11 @@ jobs:
           assert "NSExtension" in ext, f"Extension Info.plist missing NSExtension; found keys: {sorted(ext)}"
           assert ext["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.Safari.content-blocker"
           assert "ActionRequestHandler" in ext["NSExtension"]["NSExtensionPrincipalClass"]
+          assert ext.get("CFBundlePackageType") == "XPC!", f"Invalid extension package type: {ext.get('CFBundlePackageType')!r}"
+          for key in ("CFBundleShortVersionString", "CFBundleVersion"):
+              assert app.get(key) and app.get(key) == ext.get(key), f"App/extension {key} mismatch: {app.get(key)!r} vs {ext.get(key)!r}"
           assert isinstance(rules, list) and len(rules) > 0
-          print("Embedded Safari extension, bundle identifier and rule JSON verified.")
+          print("Embedded Safari extension, package type, matching app/extension versions and rule JSON verified.")
           PY
       - name: Launch host app in an iOS Simulator with bounded timeouts
         run: |
