@@ -2,7 +2,7 @@ name: Deployed Privacy Guard Pro security smoke test
 
 on:
   workflow_run:
-    workflows: ["pages build and deployment"]
+    workflows: ["Privacy Guard Pro quality gates"]
     types: [completed]
 
 permissions: {}
