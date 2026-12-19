@@ -8,15 +8,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -33,40 +28,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
-        "other"
-      ]
-    },
-    "action": {
-      "type": "block"
-    }
-  },
-  {
-    "trigger": {
-      "url-filter": "^https?://([^/?#]+\\.)?googletagmanager\\.com([:/?#]|$)",
-      "load-type": [
-        "third-party"
-      ],
-      "resource-type": [
-        "script",
-        "image",
-        "style-sheet",
-        "font",
-        "raw",
-        "svg-document",
-        "media",
-        "ping",
-        "fetch",
-        "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -83,15 +48,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -108,15 +68,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -133,15 +88,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -158,15 +108,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -183,15 +128,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -208,15 +148,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -233,15 +168,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -258,15 +188,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -283,15 +208,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
@@ -308,15 +228,10 @@
       "resource-type": [
         "script",
         "image",
-        "style-sheet",
-        "font",
         "raw",
-        "svg-document",
-        "media",
         "ping",
         "fetch",
         "websocket",
-        "csp-report",
         "other"
       ]
     },
