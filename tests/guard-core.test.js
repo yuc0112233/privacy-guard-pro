@@ -36,13 +36,24 @@ test('blocker JSON has valid top-level schema and supported actions',()=>{
  assert.ok(Array.isArray(rules)&&rules.length>0);
  for(const rule of rules){
   assert.equal(typeof rule.trigger['url-filter'],'string');
-  assert.ok(Array.isArray(rule.trigger['if-domain']));
   assert.ok(['block','block-cookies','ignore-previous-rules','css-display-none','make-https'].includes(rule.action.type));
-  for(const d of rule.trigger['if-domain']){
-   assert.ok(d.startsWith('*'));
-   assert.ok(d.length>1);
-   assert.ok([...d.slice(1)].every(ch=>'abcdefghijklmnopqrstuvwxyz0123456789.-'.includes(ch)));
-  }
+  assert.ok(!('if-domain' in rule.trigger),'if-domain filters the page domain, not the requested tracker host');
+  assert.ok(Array.isArray(rule.trigger['load-type']));
+  assert.ok(Array.isArray(rule.trigger['resource-type']));
+ }
+});
+test('tracker rules target exact tracker hosts and only third-party non-document resources',()=>{
+ const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'../ios/SafariContentBlocker/blocker-list.json'),'utf8'));
+ const allowed=new Set(['script','image','style-sheet','font','raw','svg-document','media','ping','fetch','websocket','csp-report','other']);
+ assert.equal(rules.length,13);
+ for(const rule of rules){
+  assert.deepEqual(rule.trigger['load-type'],['third-party']);
+  assert.ok(rule.trigger['resource-type'].length>0);
+  assert.ok(rule.trigger['resource-type'].every(type=>allowed.has(type)));
+  assert.ok(!rule.trigger['resource-type'].some(type=>['document','top-document','child-document','popup'].includes(type)));
+  assert.match(rule.trigger['url-filter'],/^\\^https\\?:\\/\\//);
+  assert.ok(rule.trigger['url-filter'].includes('\\\\.'),'domain dots must be escaped');
+  assert.equal(rule.action.type,'block');
  }
 });
 test('PWA loads core before guard and caches every local script for offline use',()=>{
