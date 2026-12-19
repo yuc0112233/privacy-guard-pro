@@ -144,7 +144,10 @@ test('service worker caches only allowlisted static assets and respects sensitiv
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.ok(sw.includes('const STATIC_FILES = ['));
  assert.ok(sw.includes('STATIC_PATHS.has(url.pathname)'));
- assert.ok(sw.includes("['no-store', 'no-cache', 'private']"));
+ assert.ok(sw.includes("['no-store', 'no-cache', 'private', 'must-revalidate', 'proxy-revalidate']"));
+ assert.ok(sw.includes("fetch(url, { cache: 'reload' })"));
+ assert.ok(!sw.includes('cache.addAll('),'precache must pass through the same cache policy');
+ assert.ok(sw.includes('/^max-age\\\\s*=\\\\s*0(?:\\\\s|$)/'));
  assert.ok(sw.includes("vary.includes('*')"));
  assert.ok(sw.includes("request.method !== 'GET'"));
  assert.ok(sw.includes("url.origin !== BASE_URL.origin"));
