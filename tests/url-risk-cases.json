@@ -1,0 +1,37 @@
+[
+  {
+    "input": "https://example.com/",
+    "expected": "no obvious heuristic flags",
+    "note": "A clean heuristic result is not a safety verdict."
+  },
+  {
+    "input": "http://example.com/login",
+    "expected": "non-HTTPS and keyword clues",
+    "note": "Risk hints only."
+  },
+  {
+    "input": "https://secure-login-example.com",
+    "expected": "keyword clues",
+    "note": "Test domain only; not a confirmed malicious domain."
+  },
+  {
+    "input": "https://user:pass@example.com",
+    "expected": "embedded credentials clue",
+    "note": "URL parser should flag credentials."
+  },
+  {
+    "input": "https://192.0.2.10/account",
+    "expected": "IPv4 host and keyword clues",
+    "note": "Reserved documentation address."
+  },
+  {
+    "input": "https://example.com:8443/",
+    "expected": "non-default port clue",
+    "note": "Port alone does not prove maliciousness."
+  },
+  {
+    "input": "not a url",
+    "expected": "invalid URL",
+    "note": "Must fail safely without crashing."
+  }
+]
