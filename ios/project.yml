@@ -1,0 +1,43 @@
+name: PrivacyGuardPro
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  PrivacyGuardPro:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - Info.plist.keys.example
+    info:
+      properties:
+        CFBundleDisplayName: Privacy Guard Pro
+        PrivacyGuardContentBlockerBundleIdentifier: com.example.PrivacyGuardPro.SafariContentBlocker
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: PrivacyGuardProSafariContentBlocker
+        embed: true
+  PrivacyGuardProSafariContentBlocker:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SafariContentBlocker/ActionRequestHandler.swift
+    resources:
+      - path: SafariContentBlocker/blocker-list.json
+    info:
+      path: SafariContentBlocker/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro.SafariContentBlocker
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: NO
