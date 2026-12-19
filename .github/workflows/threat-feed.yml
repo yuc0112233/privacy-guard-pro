@@ -3,6 +3,8 @@ name: Update Taiwan 165 scam-domain feed
 on:
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/threat-feed.yml'
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
@@ -173,7 +175,17 @@ jobs:
               "entryCount": len(domains),
               "domains": sorted(domains)
           }
-          pathlib.Path("threat-feed.json").write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+          output_path = pathlib.Path("threat-feed.json")
+          if output_path.exists():
+              try:
+                  previous = json.loads(output_path.read_text(encoding="utf-8"))
+                  if (previous.get("datasetId") == DATASET_ID and
+                          previous.get("sourceUpdatedAt") == source_modified and
+                          previous.get("domains") == output["domains"]):
+                      output["generatedAt"] = previous.get("generatedAt", now)
+              except (OSError, ValueError, AttributeError):
+                  pass
+          output_path.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
           print("Validated " + str(len(domains)) + " unique domains from Taiwan Police 165 dataset 176455.")
           print("Source metadata modified date: " + str(source_modified))
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
