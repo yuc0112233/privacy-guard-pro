@@ -6,7 +6,7 @@ import NetworkExtension
 enum DNSProtectionController {
     private static let manager = NEDNSSettingsManager.shared()
     private static let resolverName = "Cloudflare 1.1.1.1 for Families - Malware Protection"
-    private static let resolverURL = URL(string: "https://security.cloudflare-dns.com/dns-query")!
+    private static let resolverURLString = "https://security.cloudflare-dns.com/dns-query"
 
     enum ControllerError: LocalizedError {
         case invalidResolverURL
@@ -20,7 +20,9 @@ enum DNSProtectionController {
     }
 
     static func install(completion: @escaping (Result<Void, Error>) -> Void) {
-        guard resolverURL.scheme == "https", resolverURL.host == "security.cloudflare-dns.com" else {
+        guard let resolverURL = URL(string: resolverURLString),
+              resolverURL.scheme == "https",
+              resolverURL.host == "security.cloudflare-dns.com" else {
             completion(.failure(ControllerError.invalidResolverURL))
             return
         }
