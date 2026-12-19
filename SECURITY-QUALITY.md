@@ -12,7 +12,7 @@
 |---|---|---|
 | 網址偽裝/混淆 | URL parser、IDN 線索、帳密欄位、IP 網域、非預設連接埠 | 無即時威脅情報，仍可能漏判/誤判 |
 | 儲存空間不可用 | try/catch、失敗提示 | 私密瀏覽模式/瀏覽器策略可能拒絕儲存 |
-| 離線載入 | Service Worker 快取必要頁面與腳本 | 首次載入仍需網路；第三方 IP 查詢離線不可用 |
+| 離線載入 | Service Worker 僅快取固定靜態白名單，拒絕 no-store/no-cache/private/Vary:* 回應 | 首次載入仍需網路；第三方 IP 查詢離線不可用；GitHub Pages 無法提供完整自訂安全回應標頭 |
 | 惡意/錯誤規則 | JSON schema regression tests | 規則清單仍需人工審核與真機相容測試 |
 | 誤封追蹤端點 | 保守規則集、可停用的原生擴充設計 | 本 PWA 不會執行這些 Safari blocker 規則 |
 
@@ -26,3 +26,11 @@
 
 ## 免費優先路線
 先以 GitHub Actions 免費額度跑 Node.js 測試，使用公開規格與本機規則測試；不接入需付費 API，不建立付費雲端後端。原生 iOS 編譯仍需 macOS/Xcode；在沒有 Mac 的情況下列為阻塞，不以線上不明簽署服務繞過。
+
+## 0.2.4 安全修正
+- Service Worker 不再快取任意同源 GET，只處理固定靜態資源及首頁導覽。
+- 快取寫入排除 Cache-Control 的 no-store、no-cache、private，以及 Vary: *。
+- CSP 增加 worker-src、frame-src、object-src、base-uri、form-action 限制，並啟用 upgrade-insecure-requests。
+- Referrer Policy 設為 no-referrer，避免把頁面來源資訊附帶傳給外部服務。
+- Safari 預設追蹤規則移除 Google Tag Manager，並縮窄至 script、image、raw、ping、fetch、websocket、other，降低封鎖網站必要樣式、字型及媒體的風險。
+- 注意：meta CSP 不能取代 HTTP response headers；GitHub Pages 上無法由此專案自行設定完整 HSTS、frame-ancestors、Permissions-Policy 等伺服器標頭。
