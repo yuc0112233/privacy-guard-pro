@@ -1,4 +1,4 @@
-# Privacy Guard Pro 隱私盾 PWA 0.2.6
+# Privacy Guard Pro 隱私盾 PWA 0.3.1
 
 ## 目前功能
 - 本機瀏覽器環境檢查：HTTPS、Do Not Track、本站 Cookie 與 Local Storage 可見數量。
@@ -35,9 +35,14 @@ GitHub 專案 Settings → Pages → Build and deployment，Source 請設為 **G
 
 這是 PWA，不是原生 iOS 防毒或系統級防火牆。它不能攔截其他 App 流量、掃描整台 iPhone、讀取其他網站 Cookie 或監控所有連線。Safari 內容阻擋與系統級 DNS/VPN 防護需另行開發原生元件及取得相應權限。IP 查詢按鈕會將使用者的連線 IP 傳送給所選第三方服務。
 
-## 原生 iOS 完整版路線
-1. Safari Content Blocker：以原生 iOS App 與 Content Blocker Extension 提供 Safari 內容阻擋規則。
-2. DNS 防護：以 Network Extension DNS Settings（DoH/DoT）為優先，需確認 entitlement、使用者授權及審核要求。
+## 原生 iOS 開發狀態與後續路線
+- 目前已建立原生 iOS 主 App 與 Safari Content Blocker Extension 專案，並在 GitHub-hosted macOS runner 完成 Simulator 編譯、擴充功能封裝檢查及模擬器啟動測試。這不等於已在實體 iPhone 驗證 Safari 實際攔截效果。
+- Safari Content Blocker 目前使用專案內的靜態規則清單；165 官方 105k 級網域資料尚未整合至 Safari 擴充功能，不能宣稱 Safari 已涵蓋該資料庫。
+- Optional DNS controller 目前是獨立編譯目標，尚未整合到主 App 操作流程，也未完成 entitlement、使用者授權、實機安裝與 DNS 流量驗證；目前不可宣稱系統級 DNS 防護已啟用。
+
+## 後續原生 iOS 完整版路線
+1. Safari Content Blocker：以原生 iOS App 與 Content Blocker Extension 提供 Safari 內容阻擋規則，並在實體 iPhone 驗證攔截及誤判。
+2. DNS 防護：整合 Network Extension DNS Settings（DoH/DoT），先確認 entitlement、使用者授權、Apple 審核要求及實機行為。
 3. 威脅情報：持續驗證政府來源、更新機制、誤判回報與隱私政策。
 4. 防護事件：本機紀錄、白名單、黑名單、規則版本與可撤銷設定。
 5. 測試與發布：真機測試、隱私/安全審查、TestFlight 與 App Store 發布。
