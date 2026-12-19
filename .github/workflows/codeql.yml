@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze:
-    name: Analyze JavaScript
+  analyze-web-workflows:
+    name: Analyze JavaScript, Python and GitHub Actions
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -32,9 +32,41 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
-          languages: javascript-typescript
+          languages: javascript-typescript, python, actions
           build-mode: none
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
-          category: /language:javascript-typescript
+          category: /language:javascript-python-actions
+
+  analyze-swift:
+    name: Analyze Swift iOS sources
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+      - name: Initialize CodeQL for Swift
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: swift
+          build-mode: manual
+      - name: Build iOS app and isolated optional DNS source for CodeQL extraction
+        working-directory: ios
+        run: |
+          xcodebuild -project PrivacyGuardPro.xcodeproj -target PrivacyGuardPro -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/CodeQLSwiftDerivedData" CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project PrivacyGuardPro.xcodeproj -target PrivacyGuardProOptionalDNS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/CodeQLSwiftDerivedData" CODE_SIGNING_ALLOWED=NO build
+      - name: Perform Swift CodeQL analysis
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:swift
