@@ -12,8 +12,6 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes:
-          - Info.plist.keys.example
     info:
       path: App/Info.plist
     settings:
