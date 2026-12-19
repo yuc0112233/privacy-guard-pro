@@ -15,10 +15,7 @@ targets:
         excludes:
           - Info.plist.keys.example
     info:
-      properties:
-        CFBundleDisplayName: Privacy Guard Pro
-        PrivacyGuardContentBlockerBundleIdentifier: com.example.PrivacyGuardPro.SafariContentBlocker
-        UILaunchScreen: {}
+      path: App/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.PrivacyGuardPro
