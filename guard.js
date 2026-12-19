@@ -30,7 +30,7 @@ function init(){
   const r=Core.analyzeUrl(raw);const s=state();const blocked=s.block.some(d=>Core.domainMatches(r.host,d));
   $('guardResult').textContent='本機結構分析完成，正在比對釣魚網址資料庫…';
   let reputation={status:'unavailable',reason:'威脅資料庫模組未載入。'};
-  if(r.valid&&window.PrivacyGuardThreats) reputation=await window.PrivacyGuardThreats.lookup(r.url);
+  if(r.valid&&window.PrivacyGuardThreats) reputation=await window.PrivacyGuardThreats.lookup(r.url);\n  else if(!r.valid) reputation={status:'invalid'};
   if(reputation.status==='match'){
    r.score=100;r.level='命中已驗證釣魚網址';r.flags.push('PhishTank 已驗證資料庫命中，編號 '+reputation.phishId);
   }else if(blocked){
