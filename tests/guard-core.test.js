@@ -559,6 +559,9 @@ test('CI repeats regression tests three times and compiles the embedded feed upd
  assert.ok(workflow.includes('Compile 165 feed updater and run Python security tests'));
  assert.ok(workflow.includes('python3 -m py_compile scripts/update_165_feed.py'));
  assert.ok(workflow.includes("python3 -m unittest discover -s tests -p 'test_*.py'"));
+ assert.ok(workflow.includes('Scan repository history for exposed secrets with Gitleaks'));
+ assert.ok(workflow.includes('github.com/gitleaks/gitleaks/v8@v8.26.0'));
+ assert.ok(workflow.includes('gitleaks" git --redact --exit-code 1 .'));
  assert.ok(workflow.includes('Launch host app in an iOS Simulator'));
  assert.ok(workflow.includes('xcrun simctl install'));
  assert.ok(workflow.includes('xcrun simctl launch "$DEVICE_ID" com.yuc0112233.privacyguardpro'));
