@@ -38,6 +38,7 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_*.py'
       - name: Scan working tree and full Git history for exposed secrets with Gitleaks
         run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.26.0
           set +e
           "$HOME/go/bin/gitleaks" dir --redact --report-format json --report-path "$RUNNER_TEMP/gitleaks-dir.json" --exit-code 1 .
           DIR_STATUS=$?
