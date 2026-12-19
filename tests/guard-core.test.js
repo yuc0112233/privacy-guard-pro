@@ -524,7 +524,7 @@ test('Safari blocker rules are valid, third-party scoped and anchored to exact h
 
 test('PWA CSP does not allow inline scripts, eval, wildcard sources or remote script hosts',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
- const match=html.match(/Content-Security-Policy\\" content=\\"([^\\"]+)/);
+ const match=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
  assert.ok(match,'CSP meta tag must exist');
  const csp=match[1];
  assert.ok(csp.includes("default-src 'self'"));
