@@ -406,3 +406,12 @@ test('service worker never precaches or runtime-caches the dynamic 165 threat fe
  assert.ok(sw.includes('STATIC_PATHS.has(url.pathname)'));
  assert.ok(!sw.includes("new URL('threat-feed.json'"));
 });
+
+
+test('service worker reads cached responses only from its own versioned cache',()=>{
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+ assert.ok(sw.includes('const cache = await caches.open(CACHE);'));
+ assert.ok(sw.includes('await cache.match(INDEX_URL)'));
+ assert.ok(sw.includes('await cache.match(url.href)'));
+ assert.ok(!sw.includes('caches.match('),'global CacheStorage.match can read entries from unrelated caches');
+});
