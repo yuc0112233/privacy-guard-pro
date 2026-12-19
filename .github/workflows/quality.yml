@@ -40,6 +40,10 @@ jobs:
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.26.0
           "$HOME/go/bin/gitleaks" git --redact --exit-code 1 .
+      - name: Validate GitHub Actions workflows with actionlint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          "$HOME/go/bin/actionlint" -color .github/workflows/*.yml
       - name: Run regression and configuration tests three times
         run: |
           for pass in 1 2 3; do
