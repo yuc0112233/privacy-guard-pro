@@ -617,3 +617,18 @@ test('deployed smoke workflow runs after quality gates and on a daily schedule w
  assert.ok(!workflow.includes('secrets.'));
  assert.ok(!workflow.includes('uses:'));
 });
+
+
+test('OWASP ZAP DAST is scheduled, passive, pinned and read-only',()=>{
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/zap-dast.yml'),'utf8');
+ assert.ok(workflow.includes("cron: '17 5 * * *'"));
+ assert.ok(workflow.includes('workflow_dispatch:'));
+ assert.ok(workflow.includes('zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25'));
+ assert.ok(workflow.includes('# v0.15.0'));
+ assert.ok(workflow.includes('https://yuc0112233.github.io/privacy-guard-pro/'));
+ assert.ok(workflow.includes('allow_issue_writing: false'));
+ assert.ok(workflow.includes('permissions: {}'));
+ assert.ok(workflow.includes('privacy-guard-pro-zap-baseline'));
+ assert.ok(!workflow.includes('action-full-scan'));
+ assert.ok(!workflow.includes('action-api-scan'));
+});
