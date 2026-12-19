@@ -61,7 +61,7 @@ test('PWA loads core before guard and caches every local script for offline use'
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert.ok(html.indexOf('guard-core.js')<html.indexOf('guard.js'));
- assert.ok(sw.includes('./guard-core.js'));assert.ok(sw.includes('./guard.js'));
+ assert.ok(sw.includes("'guard-core.js'"));assert.ok(sw.includes("'guard.js'"));
 });
 test('all JavaScript files parse and application logic is externalized',()=>{
  for(const file of ['../guard-core.js','../guard.js','../sw.js','../app.js']) new vm.Script(fs.readFileSync(path.join(__dirname,file),'utf8'),{filename:file});
@@ -75,8 +75,8 @@ test('all JavaScript files parse and application logic is externalized',()=>{
  assert.ok(!html.includes('<style>'));
  const css=fs.readFileSync(path.join(__dirname,'../style.css'),'utf8');
  assert.ok(css.includes('.hero-title'));
- assert.ok(sw.includes('./style.css'));
- assert.ok(sw.includes('./app.js'));
+ assert.ok(sw.includes("'style.css'"));
+ assert.ok(sw.includes("'app.js'"));
  const advanced=fs.readFileSync(path.join(__dirname,'../guard.js'),'utf8');
  assert.ok(!advanced.includes('style=\\"'));
  assert.ok(advanced.includes('guard-subtitle'));
