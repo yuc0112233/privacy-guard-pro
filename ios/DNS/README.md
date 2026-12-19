@@ -8,7 +8,7 @@ DNS Proxy Provider 可負責裝置上的 DNS 查詢，並可轉送至 DoH/DoT �
 
 ## 已加入的原生程式骨架
 App/DNSProtectionController.swift 使用 NEDNSSettingsManager 安裝、查詢及移除 DNS Settings。預設採 Cloudflare 1.1.1.1 for Families 的 malware-only DoH endpoint（security.cloudflare-dns.com），並使用 1.1.1.2 / 1.0.0.2 作為 resolver addresses。此設定只有使用者按下安裝按鈕才會寫入，並且仍需使用者到 iOS 設定中手動啟用。Cloudflare 是外部 DNS 服務提供者，會處理 DNS 查詢資料；不應在未閱讀其政策及理解資料流向前啟用。\n\n## 本專案決策
-- 不在 PWA 內模擬系統級 DNS 攔截。\n- DNS Settings 採明確 opt-in，提供狀態查詢與移除按鈕；不自動啟用。
+- 不在 PWA 內模擬系統級 DNS 攔截。\n- DNS Settings 原始碼與 entitlement 範例保留於 OptionalDNS，但不編入免費 App target，也不顯示啟用按鈕。
 - 不硬編碼未經審查的 DNS 服務或將使用者 DNS 流量送往未披露的第三方。
 - 先完成威脅模型、隱私揭露、失效安全策略（DNS 服務中斷時是 fail-open 還是 fail-closed）、IPv4/IPv6、Wi-Fi/行動網路切換及 VPN 衝突測試。
 - 等確認可用 entitlement 與可信解析服務後，才實作原生設定流程。
