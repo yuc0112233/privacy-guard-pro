@@ -15,6 +15,8 @@
 
 ## 啟用釣魚網址資料庫（免費）
 
+首次啟用前，先到 GitHub 專案 Settings → Pages → Build and deployment，把 Source 設為 **GitHub Actions**。更新工作流程會以 Pages artifact 部署最新網站與資料庫；若仍選 Deploy from a branch，GitHub Actions 使用的 GITHUB_TOKEN 推送不會觸發分支型 Pages 建置。官方說明：[GitHub Pages 發佈來源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-a-github-pages-site)。
+
 1. 到 [PhishTank](https://phishtank.org/) 建立帳號，並在 Developer / Manage Applications 申請免費 application key。
 2. 在 GitHub 開啟本專案的 Settings → Secrets and variables → Actions → New repository secret。
 3. Secret 名稱填入 `PHISHTANK_API_KEY`，值貼上 PhishTank application key。不要把金鑰貼到程式碼、公開 Issue 或聊天訊息。
