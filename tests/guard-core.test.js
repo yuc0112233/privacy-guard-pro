@@ -415,3 +415,12 @@ test('service worker reads cached responses only from its own versioned cache',(
  assert.ok(sw.includes('await cache.match(url.href)'));
  assert.ok(!sw.includes('caches.match('),'global CacheStorage.match can read entries from unrelated caches');
 });
+
+
+test('stored scan history rejects oversized fields and out-of-range scores',()=>{
+ const guard=fs.readFileSync(path.join(__dirname,'../guard.js'),'utf8');
+ assert.ok(guard.includes("x.host.length<=253"));
+ assert.ok(guard.includes("x.level.length<=100"));
+ assert.ok(guard.includes("x.time.length<=40"));
+ assert.ok(guard.includes('x.score>=0&&x.score<=100'));
+});
