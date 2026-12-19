@@ -575,10 +575,11 @@ test('165 feed workflow cannot retrigger itself from its own feed commit',()=>{
 });
 
 
-test('deployed smoke workflow runs only after successful Pages deployment with no write permissions',()=>{
+test('deployed smoke workflow runs after quality gates and on a daily schedule with no write permissions',()=>{
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/deployed-smoke.yml'),'utf8');
  assert.ok(workflow.includes('workflows: ["Privacy Guard Pro quality gates"]'));
  assert.ok(workflow.includes('workflow_dispatch:'));
+ assert.ok(workflow.includes("cron: '41 4 * * *'"));
  assert.ok(workflow.includes('permissions: {}'));
  assert.ok(workflow.includes('fetch("threat-feed.json")'));
  assert.ok(workflow.includes('72 * 60 * 60'));
