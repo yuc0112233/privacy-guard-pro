@@ -192,3 +192,25 @@ test('public IP lookup limits and validates untrusted third-party responses',()=
  assert.ok(app.includes('isValidIp(ip)'));
  assert.ok(app.includes('parsed.hostname.startsWith(\'[\')'));
 });
+
+
+test('clear-data action only removes Privacy Guard Pro storage and never clears origin-wide data',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+ assert.ok(app.includes("localStorage.removeItem('pgp_guard_state_v021')"));
+ assert.ok(!app.includes('localStorage.clear()'));
+ assert.ok(!app.includes('document.cookie='));
+ assert.ok(app.includes('其他網站的儲存資料及 Cookie 不會被修改'));
+ assert.ok(app.includes("localStorage.getItem('pgp_guard_state_v021')"));
+});
+
+test('security policy and dependency automation are present',()=>{
+ const policy=fs.readFileSync(path.join(__dirname,'../SECURITY.md'),'utf8');
+ const dependabot=fs.readFileSync(path.join(__dirname,'../.github/dependabot.yml'),'utf8');
+ const codeql=fs.readFileSync(path.join(__dirname,'../.github/workflows/codeql.yml'),'utf8');
+ assert.ok(policy.includes('報告安全漏洞'));
+ assert.ok(dependabot.includes('package-ecosystem: github-actions'));
+ assert.ok(dependabot.includes('schedule:'));
+ assert.ok(codeql.includes('security-events: write'));
+ assert.ok(codeql.includes('github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3'));
+ assert.ok(codeql.includes('github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3'));
+});
