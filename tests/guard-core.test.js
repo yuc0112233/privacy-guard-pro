@@ -286,3 +286,14 @@ test('PWA exposes a one-tap mobile scan with honest scope and six live checks',(
  assert.ok(css.includes('.scan-button'));
  assert.ok(sw.includes('privacy-guard-pro-v030'));
 });
+
+test('quick scan analyzes only the user-entered destination and does not label the app homepage as the scanned site',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ assert.ok(html.includes('id="scanTargetUrl"'));
+ assert.ok(html.includes('留空時仍會檢查隱私盾本身'));
+ assert.ok(app.includes("const targetRaw=targetField?targetField.value.trim():''"));
+ assert.ok(app.includes("window.PrivacyGuardThreats.lookup(targetUrl)"));
+ assert.ok(app.includes("const urlResult=targetUrl?targetResult:null"));
+ assert.ok(!app.includes("window.PrivacyGuardThreats.lookup(location.href)"));
+});
