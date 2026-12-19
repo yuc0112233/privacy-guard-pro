@@ -172,9 +172,13 @@ test('URL parser canonicalizes host case and trailing dot without changing the d
 });
 test('CI workflow follows least privilege and immutable action references',()=>{
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/quality.yml'),'utf8');
- assert.ok(workflow.includes('permissions:\\n  contents: read'));
- assert.equal((workflow.match(/uses: actions\\/checkout@[a-f0-9]{40}/g)||[]).length,2);
- assert.equal((workflow.match(/uses: actions\\/setup-node@[a-f0-9]{40}/g)||[]).length,1);
+ assert.ok(workflow.includes('permissions:\n  contents: read'));
+ const checkout=workflow.split('\\n').filter(line=>line.includes('uses: actions/checkout@'));
+ const setupNode=workflow.split('\\n').filter(line=>line.includes('uses: actions/setup-node@'));
+ assert.equal(checkout.length,2);
+ assert.ok(checkout.every(line=>/@[a-f0-9]{40}/.test(line)));
+ assert.equal(setupNode.length,1);
+ assert.ok(/@[a-f0-9]{40}/.test(setupNode[0]));
  assert.equal((workflow.match(/persist-credentials: false/g)||[]).length,2);
  assert.ok(!workflow.includes('pull_request_target'));
 });
