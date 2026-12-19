@@ -69,3 +69,10 @@ test('native Safari extension scaffold has matching principal class and rule res
  assert.ok(app.includes('SFContentBlockerManager.reloadContentBlocker'));
  assert.ok(app.includes('SFContentBlockerManager.getStateOfContentBlocker'));
 });
+
+test('guard storage applies bounded list and history limits',()=>{
+ const guard=fs.readFileSync(path.join(__dirname,'../guard.js'),'utf8');
+ assert.ok(guard.includes('.slice(0,200)'));
+ assert.ok(guard.includes('.slice(0,30)'));
+ assert.ok(guard.includes('最多 200 筆'));
+});
