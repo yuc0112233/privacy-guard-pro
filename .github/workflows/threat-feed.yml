@@ -185,7 +185,7 @@ jobs:
                       output["generatedAt"] = previous.get("generatedAt", now)
               except (OSError, ValueError, AttributeError):
                   pass
-          output_path.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+          output_path.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
           print("Validated " + str(len(domains)) + " unique domains from Taiwan Police 165 dataset 176455.")
           print("Source metadata modified date: " + str(source_modified))
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
