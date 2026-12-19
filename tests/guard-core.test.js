@@ -147,6 +147,10 @@ test('optional DNS source is isolated from the free native app target',()=>{
  assert.ok(!project.includes('com.example'));
  assert.ok(!app.includes('安裝 Cloudflare 惡意網域 DNS 設定'));
  assert.ok(project.includes('PRODUCT_BUNDLE_IDENTIFIER: com.yuc0112233.privacyguardpro.SafariContentBlocker'));
+ assert.ok(project.includes('PrivacyGuardProOptionalDNS:'));
+ assert.ok(project.includes('type: framework'));
+ const appTarget=project.split('  PrivacyGuardPro:')[1].split('  PrivacyGuardProSafariContentBlocker:')[0];
+ assert.ok(!appTarget.includes('PrivacyGuardProOptionalDNS'),'optional DNS framework must not be embedded in the free host app');
 });
 
 test('service worker caches only allowlisted static assets and respects sensitive cache directives',()=>{
