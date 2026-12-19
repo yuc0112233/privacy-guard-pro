@@ -8,6 +8,17 @@
     el.textContent=message;
     el.classList.toggle('runtime-error',!!isError); el.classList.toggle('runtime-ok',!isError);
   }
+  function isValidIp(value){
+    if(typeof value!=='string') return false;
+    const ip=value.trim();
+    if(!ip||ip.length>45) return false;
+    if(/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(ip)) return ip.split('.').every(part=>Number(part)>=0&&Number(part)<=255);
+    if(!ip.includes(':')) return false;
+    try{
+      const parsed=new URL('http://['+ip+']/');
+      return parsed.hostname.startsWith('[')&&parsed.hostname.endsWith(']')&&parsed.pathname==='/';
+    }catch(e){return false;}
+  }
   function inspect(){
     try {
       const secure = location.protocol === 'https:' || location.hostname === 'localhost';
@@ -50,11 +61,13 @@
         const controller=new AbortController();
         const timer=setTimeout(function(){controller.abort();},10000);
         try {
-          const response=await fetch(endpoints[i].url,{method:'GET',mode:'cors',cache:'no-store',signal:controller.signal});
+          const response=await fetch(endpoints[i].url,{method:'GET',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
           if(!response.ok) throw new Error('HTTP '+response.status);
-          const data=await response.json();
+          const body=await response.text();
+          if(body.length>2048) throw new Error('回應內容超出安全限制');
+          const data=JSON.parse(body);
           const ip=endpoints[i].read(data);
-          if(typeof ip!=='string' || !ip.trim()) throw new Error('回應格式不正確或服務拒絕查詢');
+          if(!isValidIp(ip)) throw new Error('服務回應不是有效的 IP 位址');
           out.textContent='目前對外顯示的公開 IP：'+ip+'。此資訊可能因 VPN、代理或網路環境而改變。查詢服務：'+(i===0?'ipify':'ipwho.is')+'。';
           clearTimeout(timer);
           return;
