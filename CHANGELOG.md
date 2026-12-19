@@ -1,3 +1,9 @@
+## 0.2.4
+- Restrict Service Worker caching to an explicit static asset allowlist; refuse no-store, no-cache, private, and Vary: * responses.
+- Strengthen the PWA meta CSP and set Referrer-Policy to no-referrer.
+- Narrow Safari tracker blocking resource types and remove Google Tag Manager from the default list to reduce site breakage.
+- Add security regression tests for cache policy, CSP, and conservative tracker rules.
+
 # Changelog
 
 ## 0.2.3
