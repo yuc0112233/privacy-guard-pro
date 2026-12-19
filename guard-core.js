@@ -44,11 +44,15 @@
   function normalizeDomain(input){
     if(typeof input!=='string') return null;
     let raw=input.trim().toLowerCase();
-    if(!raw||raw.length>253||/[\s/@?#]/.test(raw)) return null;
-    if(raw.includes('://')){
-      try{const u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)return null;raw=u.hostname.toLowerCase().replace(/\.$/,'');}catch(e){return null;}
-    } else {
-      if(/[\\/]/.test(raw)) return null;
+    if(!raw||raw.length>2048) return null;
+    if(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)){
+      try{
+        const u=new URL(raw);
+        if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash) return null;
+        raw=u.hostname.toLowerCase().replace(/\.$/,'');
+      }catch(e){return null;}
+    }else{
+      if(/[\s\/@?#]/.test(raw)) return null;
       raw=raw.replace(/\.$/,'');
     }
     if(raw.length>253||!raw.includes('.')) return null;
